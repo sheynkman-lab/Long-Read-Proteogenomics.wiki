@@ -329,7 +329,7 @@ Output directory: outdir/name/accession_mapping
 </details>
 
 <details>
-summary>protein_group_compare</summary
+<summary>protein_group_compare</summary>
 Output directory: outdir/name/protein_group_compare
 
 | filename | description |
