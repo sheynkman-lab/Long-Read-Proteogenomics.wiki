@@ -312,7 +312,10 @@ outdir/name/refined_database
 <details>
 <summary>metamorpheus</summary>
 
-## Metamorpheus
+## MetaMorpheus 
+> MetaMorpheus is a bottom-up proteomics database search software with integrated post-translational modification (PTM) discovery capability. This program combines features of Morpheus and G-PTM-D in a single tool.
+> 
+> [MetaMorpheus GitHub](https://github.com/smith-chem-wisc/MetaMorpheus)
 
 <details>
 <summary>metamorpheus_with_gencode_database</summary>
