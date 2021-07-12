@@ -1,11 +1,51 @@
 <details>
 <summary>generate_reference_tables</summary>
 
-## Generate Reference Tablees
+## Generate Reference Tables
 > Generates reference tables for downstream pipeline processes
 
-### Output directory
+### tags
+
+* *gencode_gtf*
+* *gencode_transcript_fasta*
+
+### cpus
+1
+
+### publishDir
+
 > outdir/name/reference_tables
+
+### Input
+
+All input are translated locally within the Nextflow process, *generate_reference_tables* to files from [`channels`](https://www.nextflow.io/docs/latest/channel.html). 
+
+* *ch_gencode_gtf*
+* *ch_gencode_transcript_fasta_uncompressed*
+
+### Output channels
+
+* *ch_ensg_gene*
+* *ch_enst_isoname*
+* *ch_gene_ensp*
+* *ch_gene_isoname*
+* *ch_isoname_lens*
+* *ch_gene_lens*
+* *ch_protein_coding_genes*
+
+### Script
+
+prepare_reference_tables.py \
+  --gtf $gencode_gtf \
+  --fa $gencode_transcript_fasta \
+  --ensg_gene ensg_gene.tsv \
+  --enst_isoname enst_isoname.tsv \
+  --gene_ensp gene_ensp.tsv \
+  --gene_isoname gene_isoname.tsv \
+  --isoname_lens isoname_lens.tsv \
+  --gene_lens gene_lens.tsv \
+  --protein_coding_genes protein_coding_genes.txt
+
 ***
 </details>
 
@@ -20,9 +60,11 @@
 </details>
 
 <details>
+
 <summary>isoseq3</summary>
 
 ## ISOSEQ
+
 > Runs IsoSeq3 on CCS reads, aligning to genome and collapsing redundant reads
 >
 > STEPS
@@ -34,6 +76,7 @@
 > * collapse redundant reads
 
 ### Output directory
+
 outdir/name/isoseq3
 ***
 </details>
