@@ -1,8 +1,6 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.5076056.svg)](https://doi.org/10.5281/zenodo.5076056)
 
-# Sheynkman-Lab/Long-Read-Proteogenomics wiki
-
-`Updated: 2021 July 11`
+`Updated: 2021 July 12`
 
 This is the Wiki for the **Long-Read Proteogenomics** workflow.  The workflow was written in the [`Nextflow`](https://www.nextflow.io/) workflow language.  
 
