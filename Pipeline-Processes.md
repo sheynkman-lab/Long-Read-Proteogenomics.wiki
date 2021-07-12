@@ -184,21 +184,45 @@ outdir/name/isoseq3
 
 ### Script
 
-  # ensure that only qv10 reads from ccs are input
-    bamtools filter -tag 'rq':'>=0.90' -in $sample_ccs -out filtered.$sample_ccs 
-    # create an index for the ccs bam
-    pbindex filtered.$sample_ccs
-    # find and remove adapters/barcodes
-    lima --isoseq --dump-clips --peek-guess -j ${task.cpus} filtered.$sample_ccs $primers_fasta ${params.name}.demult.bam
-    # filter for non-concatamer, polya containing reads
-    isoseq3 refine --require-polya ${params.name}.demult.NEB_5p--NEB_3p.bam $primers_fasta ${params.name}.flnc.bam
-    # clustering of reads, can only make faster by putting more cores on machine (cannot parallelize)
-    isoseq3 cluster ${params.name}.flnc.bam ${params.name}.clustered.bam --verbose --use-qvs
-    # align reads to the genome, takes few minutes (40 core machine)
-    pbmm2 align $genome_fasta ${params.name}.clustered.hq.bam ${params.name}.aligned.bam --preset ISOSEQ --sort -j ${task.cpus} --log-level INFO
-    # collapse redundant reads
-    isoseq3 collapse ${params.name}.aligned.bam ${params.name}.collapsed.gff
+Ensure that only qv10 reads from ccs are input
 
+```bash
+bamtools filter -tag 'rq':'>=0.90' -in $sample_ccs -out filtered.$sample_ccs
+```
+```bash
+create an index for the ccs bam
+```
+```bash    
+pbindex filtered.$sample_ccs
+```
+
+Find and remove adapters/barcodes
+```bash
+lima --isoseq --dump-clips --peek-guess -j ${task.cpus} filtered.$sample_ccs $primers_fasta ${params.name}.demult.bam
+```
+
+Filter for non-concatamer, polya containing reads
+
+```bash
+isoseq3 refine --require-polya ${params.name}.demult.NEB_5p--NEB_3p.bam $primers_fasta ${params.name}.flnc.bam
+```
+
+Cluster reads, can only make faster by putting more cores on machine (cannot parallelize)
+
+```bash
+isoseq3 cluster ${params.name}.flnc.bam ${params.name}.clustered.bam --verbose --use-qvs
+```
+
+Align reads to the genome, takes few minutes (40 core machine)
+
+```bash
+pbmm2 align $genome_fasta ${params.name}.clustered.hq.bam ${params.name}.aligned.bam --preset ISOSEQ --sort -j ${task.cpus} --log-level INFO
+```
+
+Collapse redundant reads
+```bash
+isoseq3 collapse ${params.name}.aligned.bam ${params.name}.collapsed.gff
+```
 ***
 </details>
 
