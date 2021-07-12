@@ -35,6 +35,7 @@ All input are translated locally within the Nextflow process, *generate_referenc
 
 ### Script
 
+```bash
 prepare_reference_tables.py \
   --gtf $gencode_gtf \
   --fa $gencode_transcript_fasta \
@@ -45,6 +46,7 @@ prepare_reference_tables.py \
   --isoname_lens isoname_lens.tsv \
   --gene_lens gene_lens.tsv \
   --protein_coding_genes protein_coding_genes.txt
+```
 
 ### ch_protein_coding_genes
 
@@ -116,11 +118,13 @@ The *ch_gene_isoname* Nextflow [`channel`](https://www.nextflow.io/docs/latest/c
 
 ### Script
 
+```bash
 make_gencode_database.py \
   --gencode_fasta $gencode_translation_fasta \
   --protein_coding_genes $protein_coding_genes \
   --output_fasta gencode_protein.fasta \
   --output_cluster gencode_isoname_clusters.tsv
+```
 
 ### ch_gencode_protein_fasta
 
