@@ -23,7 +23,7 @@ All input are translated locally within the Nextflow process, *generate_referenc
 * *ch_gencode_gtf*
 * *ch_gencode_transcript_fasta_uncompressed*
 
-### Output channels
+### Output
 
 * *ch_ensg_gene*
 * *ch_enst_isoname*
@@ -46,6 +46,43 @@ prepare_reference_tables.py \
   --gene_lens gene_lens.tsv \
   --protein_coding_genes protein_coding_genes.txt
 
+### ch_protein_coding_genes
+
+The *ch_protein_coding_genes* Nextflow [`channel`](https://www.nextflow.io/docs/latest/channel.html), gets split into multiple output channels for simultaneous consumption by two downstream processes
+
+* ch_protein_coding_genes.into{
+*  ch_protein_coding_genes_gencode_fasta
+*  ch_protein_coding_genes_filter_sqanti
+* }
+
+### ch_ensg_gene
+
+The *ch_ensg_gene* Nextflow [`channel`](https://www.nextflow.io/docs/latest/channel.html), gets split into multiple output channels for simultaneous consumption by multiple downstream processes
+
+* ch_ensg_gene.into{
+*   ch_ensg_gene_filter
+*   ch_ensg_gene_six_frame
+*   ch_ensg_gene_pclass
+* }
+
+### ch_gene_lens
+
+The *ch_gene_lens* Nextflow [`channel`](https://www.nextflow.io/docs/latest/channel.html), gets split into multiple output channels for simultaneous consumption by two downstream processes
+
+* ch_gene_lens.into{
+*   ch_gene_lens_transcriptome
+*   ch_gene_lens_aggregate
+* }
+
+### ch_gene_isoname
+
+The *ch_gene_isoname* Nextflow [`channel`](https://www.nextflow.io/docs/latest/channel.html), gets split into multiple output channels for simultaneous consumption by two downstream processes
+
+* ch_gene_isoname.into{
+*   ch_gene_isoname_pep_viz
+*   ch_gene_isoname_pep_analysis
+* }
+
 ***
 </details>
 
@@ -54,9 +91,48 @@ prepare_reference_tables.py \
 
 ## Make GENCODE database
 > Clusters same-protein GENCODE entries 
-### Output directory
+
+### tags
+
+* *gencode_translation_fasta*
+
+### cpus
+1
+
+### publishDir
+
 > outdir/name/gencode_db
+
+### Input
+
+* *ch_gencode_translation_fasta_uncompressed*
+* *ch_protein_coding_genes_gencode_fasta*
+
+### Output
+
+* *ch_gencode_protein_fasta*
+* *gencode_isoname_clusters.csv*
 ***
+
+### Script
+
+make_gencode_database.py \
+  --gencode_fasta $gencode_translation_fasta \
+  --protein_coding_genes $protein_coding_genes \
+  --output_fasta gencode_protein.fasta \
+  --output_cluster gencode_isoname_clusters.tsv
+
+### ch_gencode_protein_fasta
+
+The *ch_gencode_protein_fasta* Nextflow [`channel`](https://www.nextflow.io/docs/latest/channel.html), gets split into multiple output channels for simultaneous consumption by multiple downstream processes
+
+* ch_gencode_protein_fasta.into{
+*   ch_gencode_protein_fasta_metamorpheus
+*   ch_gencode_protein_fasta_mapping
+*   ch_gencode_protein_fasta_hybrid
+*  ch_gencode_protein_fasta_novel
+* }
+
 </details>
 
 <details>
@@ -75,9 +151,54 @@ prepare_reference_tables.py \
 > * align reads to the genome
 > * collapse redundant reads
 
-### Output directory
+### tags
+
+* sample_ccs
+* genome_fasta
+* primers_fasta
+
+### cpus
+
+User provides as input *--max_cpus* which is then read by the Nextflow workflow as *params.max_cpus*
+
+### publishDir
 
 outdir/name/isoseq3
+
+### Input
+
+* *ch_sample_ccs*
+* *ch_genome_fasta_isoseq*
+* *ch_primers_fasta*
+
+### Output
+
+* file("${params.name}.collapsed.gff")           into *ch_isoseq_gtf*
+* file("${params.name}.collapsed.abundance.txt") into *ch_fl_count*
+* file("${params.name}.collapsed.fasta")
+* file("${params.name}.collapsed.report.json")
+* file("${params.name}.demult.lima.summary")
+* file("${params.name}.flnc.bam")
+* file("${params.name}.flnc.bam.pbi")
+* file("${params.name}.flnc.filter_summary.json")
+
+### Script
+
+  # ensure that only qv10 reads from ccs are input
+    bamtools filter -tag 'rq':'>=0.90' -in $sample_ccs -out filtered.$sample_ccs 
+    # create an index for the ccs bam
+    pbindex filtered.$sample_ccs
+    # find and remove adapters/barcodes
+    lima --isoseq --dump-clips --peek-guess -j ${task.cpus} filtered.$sample_ccs $primers_fasta ${params.name}.demult.bam
+    # filter for non-concatamer, polya containing reads
+    isoseq3 refine --require-polya ${params.name}.demult.NEB_5p--NEB_3p.bam $primers_fasta ${params.name}.flnc.bam
+    # clustering of reads, can only make faster by putting more cores on machine (cannot parallelize)
+    isoseq3 cluster ${params.name}.flnc.bam ${params.name}.clustered.bam --verbose --use-qvs
+    # align reads to the genome, takes few minutes (40 core machine)
+    pbmm2 align $genome_fasta ${params.name}.clustered.hq.bam ${params.name}.aligned.bam --preset ISOSEQ --sort -j ${task.cpus} --log-level INFO
+    # collapse redundant reads
+    isoseq3 collapse ${params.name}.aligned.bam ${params.name}.collapsed.gff
+
 ***
 </details>
 
