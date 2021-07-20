@@ -124,10 +124,14 @@ Output directory: outdir/name/cpat
 
 | filename | description |
 |----------|-------------|
-| name | - |
-| name | - |
-| name | - |
-| name | - |
+| CPAT_run_info.log | CPAT logging file |
+| name_cpat.error | CPAT error / logging info |
+| name_cpat.output | CPAT output info |
+| name.no_ORF.txt | list of PacBio isoforms that did not produce a valid ORF |
+| name.ORF_prob.best.tsv | ORF file, best defined by CPAT |
+| name.ORF_prob.tsv | All ORFs found and scored by CPAT |
+| name.ORF_seqs.fa | All ORF nucleotide sequences found by CPAT |
+| name.r | code run by CPAT to produce ORFs |
 
 </details>
 
@@ -137,7 +141,7 @@ Output directory: outdir/name/orf_calling
 
 | filename | description |
 |----------|-------------|
-| name | - |
+| name_best_orf.tsv | Best ORF for each PacBio accession, as determined by algorithm |
 
 </details>
 
@@ -147,7 +151,8 @@ Output directory: outdir/name/refined_database
 
 | filename | description |
 |----------|-------------|
-| name | - |
+| name_orf_refined.fasta | protein sequence of ORFs after collapsing based on transcripts producing same protein sequence |
+| name_orf_refined.tsv | ORF info, transcripts producing same protein collapsed |
 
 </details>
 
@@ -157,7 +162,9 @@ Output directory: outdir/name/pacbio_cds
 
 | filename | description |
 |----------|-------------|
-| name | - |
+| name_no_transcript_with_cds.gtf | PacBio gtf with CDS info added, transcript line not included |
+| name_with_cds.gtf | PacBio gtf with CDS info added |
+| make_pacbio_cds.log | logging file |
 
 </details>
 
@@ -167,7 +174,11 @@ Output directory: outdir/name/rename_cds
 
 | filename | description |
 |----------|-------------|
-| name | - |
+| gencode.cds_renamed_exon.gtf | GENCODE gtf file, exons removed and CDS renamed to exon |
+| gencode.transcript_exons_only.gtf | GENCODE gtf file, exons and transcript only |
+| jurkakt.cds_renamed_exon.gtf | GENCODE gtf file, exons removed and CDS renamed to exon |
+| jurkat.transcript_exons_only.gtf | GENCODE gtf file, exons and transcript only |
+
 
 </details>
 
