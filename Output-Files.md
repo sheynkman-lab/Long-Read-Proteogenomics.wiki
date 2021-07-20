@@ -86,10 +86,12 @@ Output directory: outdir/name/sqanti3-filtered
 
 | filename | description |
 |----------|-------------|
-| filtered_name_classification.tsv | - |
-| filtered_name_classification.tsv | - |
-| filtered_name_classification.tsv | - |
-| filtered_name_classification.tsv | - |
+| filtered_name_classification.tsv | SQANTI classification filtered based on protein coding, percent polyA downstream, RTS stage|
+| filtered_name_corrected.fasta | SQANTI fasta filtered based on protein coding, percent polyA downstream, RTS stage |
+| filtered_name_corrected.gtf | SQANTI gtf filtered based on protein coding, percent polyA downstream, RTS stage |
+| name_classification.5degfilter.txt | SQANTI classification for filtered_ criteria and additionally for 5' degregation |
+| name_corrected.5degfilter.fasta | SQANTI fasta for filtered_ criteria and additionally for 5' degregation |
+| name_corrected.5degfilter.gtf | SQANTI gtf for filtered_ criteria and additionally for 5' degregation |
 
 </details>
 
@@ -99,7 +101,7 @@ Output directory: outdir/name/pacbio_6frm_gene_grouped
 
 | filename | description |
 |----------|-------------|
-| name | - |
+| name.6frame.fasta | all possible frames (3+, 3-) of PacBio translated |
 
 </details>
 
@@ -109,7 +111,9 @@ Output directory: outdir/name/transcriptome_summary
 
 | filename | description |
 |----------|-------------|
-| name | - |
+| gene_level_tab.tsv | CPM (long-read) and TPM (short-read) info provided on gene level |
+| pb_gene.tsv | PacBio to gene mapping |
+| sqanti_isoform_info.tsv | simplified SQANTI classification info |
 
 </details>
 
@@ -120,6 +124,9 @@ Output directory: outdir/name/cpat
 
 | filename | description |
 |----------|-------------|
+| name | - |
+| name | - |
+| name | - |
 | name | - |
 
 </details>
