@@ -176,8 +176,8 @@ Output directory: outdir/name/rename_cds
 |----------|-------------|
 | gencode.cds_renamed_exon.gtf | GENCODE gtf file, exons removed and CDS renamed to exon |
 | gencode.transcript_exons_only.gtf | GENCODE gtf file, exons and transcript only |
-| jurkakt.cds_renamed_exon.gtf | GENCODE gtf file, exons removed and CDS renamed to exon |
-| jurkat.transcript_exons_only.gtf | GENCODE gtf file, exons and transcript only |
+| jurkakt.cds_renamed_exon.gtf | PacBio gtf file, exons removed and CDS renamed to exon |
+| jurkat.transcript_exons_only.gtf | PacBio gtf file, exons and transcript only |
 
 
 </details>
