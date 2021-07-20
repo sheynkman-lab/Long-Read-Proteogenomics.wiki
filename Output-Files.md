@@ -6,20 +6,25 @@ Output directory: outdir/name/reference_tables
 
 | filename | description |
 |----------|-------------|
-| ensg_gene.tsv | - |
-| ensg_gene.tsv | - |
-| ensg_gene.tsv | - |
-| ensg_gene.tsv | - |
+| ensg_gene.tsv | GENCODE gene id to gene name mapping |
+| enst_isoname.tsv | GENCODE transcript id to transcript name mapping |
+| gene_ensp.tsv | gene name to GENCODE protein id mapping |
+| gene_isoname.tsv | gene name and gene isoname mapping |
+| gene_lens.tsv | Gene nucleotide length statistics |
+| isoname_lens.tsv | Gene isoform length information |
+| protein_coding_genes.txt | list of protein coding genes determined by GENCODE |
+
 
 </details>
 
 <details>
 <summary>gencode_db</summary>
-Output directory: outdir/name/module
+Output directory: outdir/name/gencode_db
 
 | filename | description |
 |----------|-------------|
-| name | - |
+| gencode_isoname_cluster.tsv | information of GENCODE isonames that create the same proteins. Reference isoname and clustered isonames provided |
+| gencode_protein.fasta | protein sequence of GENCODE isonames, reference isonames only|
 
 </details>
 
@@ -81,7 +86,10 @@ Output directory: outdir/name/sqanti3-filtered
 
 | filename | description |
 |----------|-------------|
-| name | - |
+| filtered_name_classification.tsv | - |
+| filtered_name_classification.tsv | - |
+| filtered_name_classification.tsv | - |
+| filtered_name_classification.tsv | - |
 
 </details>
 
