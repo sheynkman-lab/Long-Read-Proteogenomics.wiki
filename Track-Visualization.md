@@ -34,7 +34,7 @@ This is a guide on how to upload data to the UCSC Genome Browser in order to vie
 
 * Click Submit
 
-Location : track_visualization/hybrid/protei/jurkat_hybrid_shaded_protein_class.bed12
+Location : track_visualization/hybrid/protein/jurkat_hybrid_shaded_protein_class.bed12
 
 
 ![Add Protein Bed](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/docs/docs/images/ucsc_add_protein_bed_file.png)
