@@ -2,7 +2,7 @@ Output files are customized based on "name" parameter provided as input. here th
 
 <details>
 <summary>reference_tables</summary>
-Output directory: <outdir>/<name>/reference_tables
+Output directory: outdir/name/reference_tables
 
 | filename | description |
 |----------|-------------|
@@ -23,8 +23,8 @@ Output directory: outdir/name/gencode_db
 
 | filename | description |
 |----------|-------------|
-| gencode_isoname_cluster.tsv | information of GENCODE isonames that create the same proteins. Reference isoname and clustered isonames provided |
-| gencode_protein.fasta | protein sequence of GENCODE isonames, reference isonames only|
+| gencode_isoname_cluster.tsv | Listing of GENCODE transcript_names (i.e., isonames) that create the same proteins. Reference transcript_name (arbitrarily selected) and clustered transcript_names provided |
+| gencode_protein.fasta | protein sequence of GENCODE, reference isonames only|
 
 </details>
 
