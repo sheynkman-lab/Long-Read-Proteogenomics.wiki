@@ -6,7 +6,7 @@ Output directory: outdir/name/reference_tables
 
 | filename | description |
 |----------|-------------|
-| ensg_gene.tsv | GENCODE gene id to gene name mapping |
+| ensg_gene.tsv | GENCODE gene_id to gene name mapping |
 | enst_isoname.tsv | GENCODE transcript id to transcript name mapping |
 | gene_ensp.tsv | gene name to GENCODE protein id mapping |
 | gene_isoname.tsv | gene name and gene isoname mapping |
