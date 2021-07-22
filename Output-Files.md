@@ -293,17 +293,17 @@ Output directory: outdir/name/peptide_analysis
 
 <details>
 <summary>track_visualization</summary>
-<details>
-<summary>reference</summary>
+
+### reference
+
 Output directory: outdir/name/track_visualization/reference
 
 | filename | description |
 |----------|-------------|
 | gencode_shaded.bed12 | GENCODE bed alignment colored |
 | gencode.filtered.gtf | GENCODE alignment
-</details>
-<details>
-<summary>pacbio databases</summary>
+
+### pacbio databases
 
 Output directory: outdir/name/track_visualization/database
 
