@@ -4,6 +4,6 @@
 
 [SQANTI3](https://github.com/ConesaLab/SQANTI3)
 
-[CPAT](http://rna-cpat.sourceforge.net/)
+[CPAT](https://cpat.readthedocs.io/en/latest/)
 
 [MetaMorpheus](https://github.com/smith-chem-wisc/MetaMorpheus)
