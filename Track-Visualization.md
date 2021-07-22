@@ -4,7 +4,7 @@
 <summary><b>Purpose</b></summary>
 This is a guide on how to upload data to the UCSC Genome Browser in order to view PacBio protein and peptide data in a visually appealing manner
 
-![Example Track Image](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/docs/docs/images/ucsc_example_track.png)
+![Example Track Image](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/ucsc_example_track.png)
 
 **Steps**
 * Upload data
@@ -21,7 +21,7 @@ This is a guide on how to upload data to the UCSC Genome Browser in order to vie
 
 * Click “Browse” to upload file 
 
-![Navigate to data](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/docs/docs/images/ucsc_navigate_to_data.png)
+![Navigate to data](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/ucsc_navigate_to_data.png)
 </details>
 
 
@@ -37,7 +37,7 @@ This is a guide on how to upload data to the UCSC Genome Browser in order to vie
 Location : track_visualization/hybrid/protein/jurkat_hybrid_shaded_protein_class.bed12
 
 
-![Add Protein Bed](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/docs/docs/images/ucsc_add_protein_bed_file.png)
+![Add Protein Bed](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/ucsc_add_protein_bed_file.png)
 </details>
 
 <details>
@@ -45,7 +45,7 @@ Location : track_visualization/hybrid/protein/jurkat_hybrid_shaded_protein_class
 
 Location : track_visualization/hybrid/peptide/jurkat_hybrid_shaded_peptides.bed12
 
-![Peptide Bed](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/docs/docs/images/ucsc_add_peptide.png)
+![Peptide Bed](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/ucsc_add_peptide.png)
 
 </details>
 
@@ -54,7 +54,7 @@ Location : track_visualization/hybrid/peptide/jurkat_hybrid_shaded_peptides.bed1
 
 Location : track_visualization/reference/gencode_shaded.bed12
 
-![Reference protein](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/docs/docs/images/ucsc_add_reference.png)
+![Reference protein](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/ucsc_add_reference.png)
 
 </details>
 
@@ -73,7 +73,7 @@ Location : track_visualization/reference/gencode_shaded.bed12
 
 * Click submit
 
-![Multiregion Image](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/docs/docs/images/ucsc_multiregion.png)
+![Multiregion Image](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/ucsc_multiregion.png)
 
 </details>
 
@@ -92,7 +92,7 @@ Location : track_visualization/reference/gencode_shaded.bed12
   * PacBio peptides : pack
   * Click submit
 
-![Configure Image](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/docs/docs/images/ucsc_configure.png)
+![Configure Image](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/ucsc_configure.png)
 
 </details>
 
@@ -105,5 +105,5 @@ Location : track_visualization/reference/gencode_shaded.bed12
 
 * Save current settings as named session
 
-![Save Session Image](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/docs/docs/images/ucsc_save_session.png)
+![Save Session Image](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/ucsc_save_session.png)
 </details>
