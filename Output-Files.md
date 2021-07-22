@@ -2,7 +2,7 @@ Output files are customized based on "name" parameter provided as input. here th
 
 <details>
 <summary>reference_tables</summary>
-Output directory: outdir/name/reference_tables
+Output directory: <outdir>/<name>/reference_tables
 
 | filename | description |
 |----------|-------------|
