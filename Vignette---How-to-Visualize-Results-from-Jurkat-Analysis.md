@@ -25,7 +25,7 @@ Navigate from the `Jurkat` run page there are *two* tabs, one **`Monitor`** and 
 
 Select **`Results`**
 
-<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/DownloadTrackVisualizationForJurkatRun.gif" width="400" height="300" />
+<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/DownloadTrackVisualizationForJurkatRun.gif" width="600" height="500" />
 
 ### 1.2 Select **`jurkat`**
 
