@@ -6,3 +6,4 @@ This is the Wiki for the **Long-Read Proteogenomics** workflow.  The workflow wa
 
 This modular workflow is beneficial to both the `Transcriptomics` and `Proteomics` fields. The data from both `Long-Read IsoSeq sequencing` with `PacBio` and `mass spectrometry` used in the classification and analysis of `Jurkat` cells and described in the publication [`Enhanced protein isoform characterization through long-read proteogenomics`] found in BioRxiv.
 
+![LRP Pipeline_v2](https://user-images.githubusercontent.com/12956799/110397183-5c041b00-803f-11eb-9ba7-02352dab5656.png)
