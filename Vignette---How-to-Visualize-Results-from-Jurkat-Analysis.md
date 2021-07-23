@@ -13,4 +13,6 @@ Using the [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b30
 1.  Download Results from [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b303ee601a69d8c74)
 2.  Upload them into the UCSC browser
 3.  Navigate to each of the genes
+4.  Explore the annotations
 
+## 1. Download Results from [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b303ee601a69d8c74)
