@@ -11,7 +11,7 @@ Using the [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b30
 
 
 1.  Download Results from [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b303ee601a69d8c74)
-2.  Upload them into the UCSC browser
+2.  Upload them into the UCSC browser -> [Instructions here] (https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Track-Visualization)
 3.  Navigate to each of the genes
 4.  Explore the annotations
 
@@ -52,9 +52,6 @@ Then inside the two subdirectories **`peptide`** and **`protein`** download each
 
 * **`jurkat_hybrid_multiregion.bed`**
 * **`peptide/jurkat_hybrid_peptides.bed12`**
-* **`peptide/jurkat_hybrid_peptides.gtf`**
-* **`peptide/jurkat_hybrid_shaded_peptides.bed12`**
-* **`protein/jurkat_hybrid_shaded_cpm.bed12`**
 * **`protein/jurkat_hybrid_shaded_protein_class.bed12`**
 
 
