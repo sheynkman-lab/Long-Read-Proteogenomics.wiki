@@ -16,3 +16,18 @@ Using the [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b30
 4.  Explore the annotations
 
 ## 1. Download Results from [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b303ee601a69d8c74)
+
+Navigating to the link for the Jurkat run:
+
+* Select *`Results`*
+
+<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/DownloadTrackVisualizationForJurkatRun.gif" width="240" height="100" />
+
+Choices are all the outputs from each of the modules - details of where the output comes from are outlined in the pipeline processes description.
+
+
+
+* Select *`jurkat`*
+* Scroll down and select *`track visualization`*
+
+ 
