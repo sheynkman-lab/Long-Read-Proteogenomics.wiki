@@ -50,7 +50,7 @@ select **`hybrid`**
 For each of the files in the directory - download by highlighting or selecting and then selecting **`Download`**
 Then inside the two subdirectories **`peptide`** and **`protein`** download each of the three files contained within, so highlight and download the following files:
 
-* **`jurkat_hybrid_multiregion.bed`**
+* **`jurkat_high_confidence_ucsc_multiregion.bed`**
 * **`peptide/jurkat_hybrid_peptides.bed12`**
 * **`protein/jurkat_hybrid_shaded_protein_class.bed12`**
 
