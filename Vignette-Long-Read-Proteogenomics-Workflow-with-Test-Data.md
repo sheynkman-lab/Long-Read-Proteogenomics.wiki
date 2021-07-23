@@ -1,5 +1,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.5125499.svg)](https://doi.org/10.5281/zenodo.5125499)
-
+```diff
+- WARNING - In Development - Functionality incomplete and not guaranteed
+```
 # Transforming raw long read RNA Seq data and mass spectrometry data into annotated transcript and protein databases with visualization
 
 This repository enables the transformation of long read RNAseq data and mass spectrometry data into annotated transcripts and proteins.   It brings together both raw proteomics data and raw single molecule data creates annotated results.   These annotated transcripts and proteins maybe visualised following the step-by-step visualization steps outlined here [insert link to Ben's visualisation how to here].  
