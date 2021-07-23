@@ -19,15 +19,25 @@ Using the [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b30
 
 Navigating to the link for the Jurkat run:
 
-* Select *`Results`*
+* Select **`Results`**
 
-<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/DownloadTrackVisualizationForJurkatRun.gif" width="240" height="100" />
+Navigate from the `Jurkat` run page there are *two* tabs, one **`Monitor`** and the other **`Results`**
 
-Choices are all the outputs from each of the modules - details of where the output comes from are outlined in the pipeline processes description.
+Select **`Results`**
 
-
+<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/DownloadTrackVisualizationForJurkatRun.gif" width="400" height="300" />
 
 * Select *`jurkat`*
-* Scroll down and select *`track visualization`*
+
+From there you will see two options *`jurkat`* and *`pipeline info`*
+
+select *`jurkat`*
+
+* Select *`track visualization`*
+
+Next, you will see that there are **`23`** results subdirectories.
+
+select *`track visualization`*
+
 
  
