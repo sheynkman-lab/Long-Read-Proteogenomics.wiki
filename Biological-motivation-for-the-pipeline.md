@@ -7,7 +7,7 @@ Protein isoforms can be predicted from RNA sequencing data and then directly obs
 
 ### Protein Isoforms Predicted from Long-read RNA-seq
 
-Knowledge of a full-length transcriptome can lead to a predicted set of protein isoforms, which can serve as accurate and more precise models for protein inference. Third generation sequencing, exemplified by [Pac-Bio](https://www.pacb.com/) can, can lead to full-length protein isoform predictions for use in subsequent mass spectrometry experiments. A major remaining challenge is the identification of all open reading frames (ORFs). 
+Knowledge of a full-length transcriptome can lead to a predicted set of protein isoforms, which can serve as accurate and more precise models for protein inference. Third generation sequencing, exemplified by [PacBio](https://www.pacb.com/) can, can lead to full-length protein isoform predictions for use in subsequent mass spectrometry experiments. A major remaining challenge is the identification of all open reading frames (ORFs). 
 
 ### Bottom-up Mass Spectrometry and Challenges of Protein Isoform Detection
 
