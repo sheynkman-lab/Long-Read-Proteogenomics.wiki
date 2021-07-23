@@ -1,3 +1,6 @@
+```diff
+- WARNING - In Development - Functionality incomplete and not guaranteed
+```
 # Visualization Vignette
 
 In this vignette, the user will be guided through the steps necessary to visualise the results outlined in the manuscript for Figure 4d-f: 
