@@ -19,7 +19,7 @@ Using the [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b30
 
 Navigating to the link for the Jurkat run:
 
-* Select **`Results`**
+### 1.1 Select **`Results`**
 
 Navigate from the `Jurkat` run page there are *two* tabs, one **`Monitor`** and the other **`Results`**
 
@@ -27,17 +27,36 @@ Select **`Results`**
 
 <img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/DownloadTrackVisualizationForJurkatRun.gif" width="400" height="300" />
 
-* Select *`jurkat`*
+### 1.2 Select **`jurkat`**
 
-From there you will see two options *`jurkat`* and *`pipeline info`*
+From there you will see two options **`jurkat`** and **`pipeline info`**
 
-select *`jurkat`*
+select **`jurkat`**
 
-* Select *`track visualization`*
+### 1.3 Select **`track visualization`**
 
 Next, you will see that there are **`23`** results subdirectories.
 
-select *`track visualization`*
+select **`track visualization`**
+
+### 1.4 Select **`refined`**
+
+Here, you will see that there are **`4`** track visualization options: **`filtered`**, **`hybrid`**, **`reference`** and **`refined`**.
+
+select **`refined`**
+
+### 1.5 Download Files
+
+For each of the files in the directory - download by highlighting or selecting and then selecting **`Download`**
+Then inside the two subdirectories **`peptide`** and **`protein`** download each of the three files contained within, so highlight and download the following files:
+
+* **`jurkat_refined_ucsc_multiregion.bed`**
+* **`peptide/jurkat_refined_ucsc_peptides.bed12`**
+* **`peptide/jurkat_refined_ucsc_peptides.gtf`**
+* **`peptide/jurkat_refined_ucsc_shaded_peptides.bed12`**
+* **`protein/jurkat_refined_shaded_cpm.bed12`**
+
+
 
 
  
