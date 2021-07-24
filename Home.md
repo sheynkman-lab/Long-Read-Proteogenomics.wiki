@@ -1,6 +1,8 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.5076056.svg)](https://doi.org/10.5281/zenodo.5076056)
+`Updated: 2021 July 24`
 
-`Updated: 2021 July 12`
+# Keywords
+Long-read RNA-seq, PacBio, mass spectrometry-based proteomics, protein inference, proteogenomics, Nextflow, Lifebit CloudOS, alternative splicing, SQANTI, Iso-Seq
 
 This is the Wiki for the **Long-Read Proteogenomics** workflow.  The workflow was written in the [`Nextflow`](https://www.nextflow.io/) workflow language.  
 
