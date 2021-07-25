@@ -5,7 +5,7 @@
 
 In this vignette, the user will be guided through the steps necessary to visualise the results outlined in the manuscript for Figure 4d-f: 
 
-<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/Figure%204%20-%20Customized%20long-read-derived%20protein%20database%20for%20protein%20isoform%20detection.png" height=600 width=500>
+<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/Figure%204%20-%20Customized%20long-read-derived%20protein%20database%20for%20protein%20isoform%20detection.png" height=600 width=550>
 
 **Figure 4d-f - Customized long-read-derived protein database for protein isoform detection**
 
@@ -20,8 +20,8 @@ Using this link, we will navigate to each of the files generated, to enable user
 1. [`Download the results`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Download-results-from-jurkat-run-results)
 2. [`Upload results to the UCSC browser`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Upload-results-to-the-UCSC-browser)
 3. [`Explore Figure 4d`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Explore-Figure-4d)
-4. [`Figure 4e`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Explore-Figure-4e)
-5. [`Figure 4f`]((https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Explore-Figure-4f)
+4. [`Explore Figure 4e`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Explore-Figure-4e)
+5. [`Explore Figure 4f`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Explore-Figure-4f)
 
 ## Download Results
 
@@ -59,10 +59,10 @@ select **`hybrid`**
 For each of the files in the directory - download by highlighting or selecting and then selecting **`Download`**
 Then inside the two subdirectories **`peptide`** and **`protein`** download each of the three files contained within, so highlight and download the following files:
 
-* [`reference/gencode_shaded.bed12`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/reference/gencode_shaded.bed12)
-* [`hybrid/jurkat_high_confidence_ucsc_multiregion.bed`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/hybrid/jurkat_high_confidence_ucsc_multiregion.bed)
-* [`hybrid/peptide/jurkat_hybrid_shaded_peptides.bed12`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/hybrid/peptide/jurkat_hybrid_shaded_peptides.bed12)
-* [`hybrid/protein/jurkat_hybrid_shaded_protein_class.bed12`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/hybrid/protein/jurkat_hybrid_shaded_protein_class.bed12)
+* ![`reference/gencode_shaded.bed12`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/reference/gencode_shaded.bed12)
+* ![`hybrid/jurkat_high_confidence_ucsc_multiregion.bed`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/hybrid/jurkat_high_confidence_ucsc_multiregion.bed)
+* ![`hybrid/peptide/jurkat_hybrid_shaded_peptides.bed12`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/hybrid/peptide/jurkat_hybrid_shaded_peptides.bed12)
+* ![`hybrid/protein/jurkat_hybrid_shaded_protein_class.bed12`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/hybrid/protein/jurkat_hybrid_shaded_protein_class.bed12)
 
 
 
