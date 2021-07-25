@@ -54,10 +54,10 @@ select **`hybrid`**
 For each of the files in the directory - download by highlighting or selecting and then selecting **`Download`**
 Then inside the two subdirectories **`peptide`** and **`protein`** download each of the three files contained within, so highlight and download the following files:
 
-* **`reference/gencode_shaded.bed12`**
-* **`hybrid/jurkat_high_confidence_ucsc_multiregion.bed`**
-* **`hybrid/peptide/jurkat_hybrid_shaded_peptides.bed12`**
-* **`hybrid/protein/jurkat_hybrid_shaded_protein_class.bed12`**
+* [`reference/gencode_shaded.bed12`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/reference/gencode_shaded.bed12)
+* [`hybrid/jurkat_high_confidence_ucsc_multiregion.bed`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/hybrid/jurkat_high_confidence_ucsc_multiregion.bed)
+* [`hybrid/peptide/jurkat_hybrid_shaded_peptides.bed12`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/hybrid/peptide/jurkat_hybrid_shaded_peptides.bed12)
+* [`hybrid/protein/jurkat_hybrid_shaded_protein_class.bed12`](s3://sheynkman-lab-lifebit/deploit/users/5fa6c3c061aba10112169d7d/projects/602eb362e9e4e10112f0dd63/jobs/60bcb29b303ee601a69d8c74/results/results/jurkat/track_visualization/hybrid/protein/jurkat_hybrid_shaded_protein_class.bed12)
 
 
 
