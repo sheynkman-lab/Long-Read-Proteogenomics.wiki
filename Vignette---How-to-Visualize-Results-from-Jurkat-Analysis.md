@@ -43,7 +43,7 @@ Next, you will see that there are **`23`** results subdirectories.
 
 select **`track visualization`**
 
-### 1.4 Select **`refined`**
+### 1.4 Select **`hybrid`**
 
 Here, you will see that there are **`4`** track visualization options: **`filtered`**, **`hybrid`**, **`reference`** and **`hybrid`**.
 
