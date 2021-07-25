@@ -17,14 +17,13 @@ Using this platform, we are able to share the results using a publicly available
 
 Using this link, we will navigate to each of the files generated, to enable users to reproduce Figure 4d-f presented in the manuscript and perform the following steps to reproduce the figure above:
 
-1. [`Download the results`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Download-results-from-jurkat-run-results)
-2. [`Upload results to the UCSC browser`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Upload-results-to-the-UCSC-browser)
-3. [`Explore Figure 4d`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Explore-Figure-4d)
-4. [`Explore Figure 4e`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Explore-Figure-4e)
-5. [`Explore Figure 4f`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Explore-Figure-4f)
+1. **`Download the results`**
+2. **`Upload results to the UCSC browser`**
+3. **`Explore Figure 4d`**
+4. **`Explore Figure 4e`**
+5. **`Explore Figure 4f`**
 
 ## Download Results
-
 
 Navigating to the link for the Jurkat run:
 
