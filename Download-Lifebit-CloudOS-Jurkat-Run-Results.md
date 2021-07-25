@@ -17,7 +17,7 @@ Following the steps in the gif above, navigate to the link for the Jurkat run an
 * **`jurkat/hybrid/peptide/jurkat_hybrid_shaded_peptides.bed12`**
 * **`jurkat/hybrid/protein/jurkat_hybrid_shaded_protein_class.bed12`**
 
-If you now have these files, proceed to Step 2 Upload results to the UCSC Browser.
+If you now have these files, proceed to [`Step 2 Upload Jurkat Run Results to the UCSC Browser`] https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Upload-Jurkat-Run-Results-to-the-UCSC-browser).
 
 Otherwise, breaking down the steps to get to those results, follow here:
 
@@ -82,4 +82,4 @@ From this selection, there are 2 files: **`jurkat_hybrid_shaded_cpm.bed12`** and
 
 Select **`jurkat_hybrid_shaded_protein_class.bed12`**.
 
-Now with the 4 files, proceed to the Step 2 page. 
+Now with the 4 files, proceed to [`Step 2 Upload Jurkat Run Results to the UCSC Browser`] https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Upload-Jurkat-Run-Results-to-the-UCSC-browser).
