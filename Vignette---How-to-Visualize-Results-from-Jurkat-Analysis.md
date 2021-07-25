@@ -5,7 +5,7 @@
 
 In this vignette, the user will be guided through the steps necessary to visualise the results outlined in the manuscript for Figure 4d-f: 
 
-<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/Figure%204%20-%20Customized%20long-read-derived%20protein%20database%20for%20protein%20isoform%20detection.png" height=600 width=550>
+<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/Figure%204%20-%20Customized%20long-read-derived%20protein%20database%20for%20protein%20isoform%20detection.png" height=600 width=600>
 
 **Figure 4d-f - Customized long-read-derived protein database for protein isoform detection**
 
@@ -24,6 +24,8 @@ Using this link, we will navigate to each of the files generated, to enable user
 5. **`Explore Figure 4f`**
 
 ## Download Results
+
+<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/DownloadTrackVisualizationForJurkatRun.gif">
 
 Navigating to the link for the Jurkat run:
 
