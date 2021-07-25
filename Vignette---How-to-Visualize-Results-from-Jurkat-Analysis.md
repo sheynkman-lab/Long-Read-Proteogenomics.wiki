@@ -19,8 +19,8 @@ Using this platform, we are able to share the results using a publicly available
 
 Using this link, we will navigate to each of the files generated, to enable users to reproduce Figure 4d-f presented in the manuscript and perform the following steps to reproduce the figure above:
 
-1. **`Download the results`**
-2. **`Upload results to the UCSC browser`**
+1. [`Download Lifebit CloudOS Jurkat Run Results`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Download-Lifebit-CloudOS-Jurkat-Run-Results)
+2. [`Upload Jurkat Run Results to the UCSC browser`]
 3. **`Explore Figure 4d`**
 4. **`Explore Figure 4e`**
 5. **`Explore Figure 4f`**
