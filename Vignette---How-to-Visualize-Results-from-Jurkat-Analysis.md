@@ -10,15 +10,14 @@ In this vignette, the user will be guided through the steps necessary to visuali
 
 For details, please refer to the manuscript.
 
-Using the [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b303ee601a69d8c74)
+[CloudOS Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b303ee601a69d8c74)
 
+1. [`Download the results`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis#Download-results-from-jurkat-run-results)
+2. [`Upload them into the UCSC browser`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Track-Visualization)
+3. [`Navigate to each of the genes`]
+4. [`Explore the annotations`]
 
-1.  Download Results from [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b303ee601a69d8c74)
-2.  Upload them into the UCSC browser -> [Instructions here](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Track-Visualization)
-3.  Navigate to each of the genes
-4.  Explore the annotations
-
-## 1. Download Results from [Jurkat Run Results](https://cloudos.lifebit.ai/public/jobs/60bcb29b303ee601a69d8c74)
+## Download Results
 
 Navigating to the link for the Jurkat run:
 
@@ -44,7 +43,7 @@ select **`track visualization`**
 
 ### 1.4 Select **`refined`**
 
-Here, you will see that there are **`4`** track visualization options: **`filtered`**, **`hybrid`**, **`reference`** and **`refined`**.
+Here, you will see that there are **`4`** track visualization options: **`filtered`**, **`hybrid`**, **`reference`** and **`hybrid`**.
 
 select **`hybrid`**
 
