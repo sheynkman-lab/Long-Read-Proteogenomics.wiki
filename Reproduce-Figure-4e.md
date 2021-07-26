@@ -1,5 +1,3 @@
-## Reproduce **`Figure 4e`**
-
 Assuming all the steps followed from [`Download Jurkat-Run-Results`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Download-Lifebit-CloudOS-Jurkat-Run-Results) and [`Upload Jurkat Run Results to the UCSC browser`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Upload-Jurkat-Run-Results-to-the-UCSC-browser) have been successfully completed, we can now reproduce **`Figure 4e`**.
 
 <img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/UCSC_Reproduce_Figure4e.gif">
