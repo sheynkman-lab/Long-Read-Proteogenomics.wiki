@@ -65,4 +65,7 @@ Sometimes after restarting your session, there still may be the need to **`hide`
 
 <img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/UCSC_Genome_Browser_Cleanup_Display.gif" width=750 height=600>
 
+### **`Finish Upload Jurkat Run Results to the UCSC browser`**
+
+Now that the UCSC Browser contains our **`3`** files and our **`jurkat_high_confidence_ucsc_multiregion.bed`** we now can proceed to reproduce **`Figure 4d, 4e and 4f`** proceed to [` with the 4 files, proceed to [`Reproduce Figure 4d`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Reproduce-Figure-4d).
 
