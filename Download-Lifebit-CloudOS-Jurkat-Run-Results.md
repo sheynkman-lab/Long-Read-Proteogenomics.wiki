@@ -84,7 +84,7 @@ Select **`jurkat_hybrid_shaded_protein_class.bed12`**.
 
 ### Download **`gencode_shaded.bed12`**
 
-<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/CloudOSNavigateTo_reference_gencode_shaded.bed12.png width=800 height=600>
+<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/CloudOSNavigateTo_reference_gencode_shaded.bed12.png" width=800 height=600>
 
 Clicking the arrow to return up one level from the directory, select **`reference`**
 
@@ -92,4 +92,4 @@ From this selection there are 2 files:  **`gencode_shaded.bed12`** and **`gencod
 
 ### **`Finish Step 1`**
 
-Now with the 4 files, proceed to [`Step 2 Upload Jurkat Run Results to the UCSC Browser`] https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Upload-Jurkat-Run-Results-to-the-UCSC-browser).
+Now with the 4 files, proceed to [`Step 2 Upload Jurkat Run Results to the UCSC Browser`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Upload-Jurkat-Run-Results-to-the-UCSC-browser).
