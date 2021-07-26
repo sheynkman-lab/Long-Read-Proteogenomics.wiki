@@ -37,8 +37,6 @@ The gif shows how to navigate and upload the **`jurkat_peptides_shaded.bed12`** 
 
 Select **`choose file`**, browse to the Jurkat Run Results downloaded **`jurkat_peptides_shaded.bed12`** file and select **`Submit`**
 
-<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/UCSC_Genome_Browser_multi_region.png" width=750 height=600>
-
 ### Upload the **`jurkat_shaded_protein_class.bed12`**
 
 <img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/UCSC_Custom_Track_jurkat_hybrid_shaded_peptides.bed12.gif" width=750 height=600>
