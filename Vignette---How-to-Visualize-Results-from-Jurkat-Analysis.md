@@ -21,10 +21,9 @@ Using this link, we will navigate to each of the files generated, to enable user
 
 1. [`Download Lifebit CloudOS Jurkat Run Results`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Download-Lifebit-CloudOS-Jurkat-Run-Results)
 2. [`Upload Jurkat Run Results to the UCSC browser`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Upload-Jurkat-Run-Results-to-the-UCSC-browser)
-3. **`Explore Figure 4d`**
-4. **`Explore Figure 4e`**
-5. **`Explore Figure 4f`**
-
+3. [`Reproduce Figure 4d`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Reproduce-Figure-4d)
+4. [`Reproduce Figure 4e`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Reproduce-Figure-4e)
+5. [`Reproduce Figure 4f`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Reproduce-Figure-4f)
 
 
  
