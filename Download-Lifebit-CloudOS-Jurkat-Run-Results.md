@@ -90,6 +90,6 @@ Clicking the arrow to return up one level from the directory, select **`referenc
 
 From this selection there are 2 files:  **`gencode_shaded.bed12`** and **`gencode_filtered.gtf`**.
 
-### **`Finish Step 1`**
+### **`Finish Download Lifebit CloudOS Jurkat Run Results`**
 
-Now with the 4 files, proceed to [`Step 2 Upload Jurkat Run Results to the UCSC Browser`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Upload-Jurkat-Run-Results-to-the-UCSC-browser).
+Now with the 4 files, proceed to [`Upload Jurkat Run Results to the UCSC Browser`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Upload-Jurkat-Run-Results-to-the-UCSC-browser).
