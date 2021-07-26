@@ -50,9 +50,9 @@ From the **`track visualization`**, you will see **`4`** further links or subdir
 * **`filtered`**, 
 * **`hybrid`**, 
 * **`reference`** and 
-* **`hybrid`**.
+* **`refined`**.
 
-From these options, select **`hybrid`**
+From these options, select **`hybrid`** and subsequently later select **`reference`**
 
 ### Download **`jurkat_high_confidence_ucsc_multiregion.bed.png`**
 
@@ -81,5 +81,15 @@ Clicking the arrow to return up one level from the directory, select **`protein`
 From this selection, there are 2 files: **`jurkat_hybrid_shaded_cpm.bed12`** and **`jurkat_hybrid_shaded_protein_class.bed12`**.
 
 Select **`jurkat_hybrid_shaded_protein_class.bed12`**.
+
+### Download **`gencode_shaded.bed12`**
+
+<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/CloudOSNavigateTo_reference_gencode_shaded.bed12.png width=800 height=600>
+
+Clicking the arrow to return up one level from the directory, select **`reference`**
+
+From this selection there are 2 files:  **`gencode_shaded.bed12`** and **`gencode_filtered.gtf`**.
+
+### **`Finish Step 1`**
 
 Now with the 4 files, proceed to [`Step 2 Upload Jurkat Run Results to the UCSC Browser`] https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Upload-Jurkat-Run-Results-to-the-UCSC-browser).
