@@ -34,23 +34,20 @@ Output directory: outdir/name/isoseq3
 
 | filename | description |
 |----------|-------------|
-| name.collapsed.abundance.txt | - |
-| name.collapsed.fasta | - |
-| name.collapsed.gff | - |
-| name.collapsed.report.json | - |
-| name.demult.lima.summary | - |
-| name.flnc.bam | - |
-| name.flnc.bam.pbi | - |
-| name.flnc.filter_summary.json | - |
+| name.collapsed.abundance.txt | Collapsed isoform abundances |
+| name.collapsed.fasta | Representative transcript sequence of collapsed  |
+| name.collapsed.gff | Collapsed transcript alignment  |
+| name.collapsed.report.json | Collapsed isoform statistics |
+| name.demult.lima.summary | Statistics after lima command |
+| name.flnc.bam | Full-length non-concatemer reads |
+| name.flnc.bam.pbi | Full-length non-concatemer reads |
+| name.flnc.filter_summary.json | Full-length non-concatemer reads summary |
 </details>
 
 <details>
 <summary>star_index</summary>
 Output directory: outdir/name/star_index
 
-| filename | description |
-|----------|-------------|
-| name | - |
 
 </details>
 
@@ -60,7 +57,8 @@ Output directory: outdir/name/star
 
 | filename | description |
 |----------|-------------|
-| name | - |
+| nameSJ.out.tab | STAR results in tab format |
+| nameLog.final.out | Log file and summary statistics |
 
 </details>
 
@@ -71,7 +69,7 @@ Output directory: outdir/name/sqanti3
 
 | filename | description |
 |----------|-------------|
-| name_classification.txt | - |
+| name_classification.txt | SQANTI transcript classification of isoforms |
 | name_corrected.fasta | Transcript sequences after correction using genome sequence |
 | name_corrected.gtf | Alignment of corrected sequences |
 | name_junctions.txt | File with attribute information at splice junction level (table explaining feature meaning inside output_info). |
@@ -237,7 +235,7 @@ High confidence: 3+CPM per gene, 1-4kb average nucleotide length of gene
 | name_cds_high_confidence.gtf | GTF of high confidence genes |
 | name_high_confidence_genes.tsv | list of high confidence genes |
 | name_hybrid.fasta | Sequence information of high confidence PacBio and Gencode genes |
-| name_refined_high_confidence.tsv | - |
+| name_refined_high_confidence.tsv | High confidence ORF metadata |
 
 </details>
 
@@ -271,14 +269,14 @@ In search_results/Task1SearchTask
 
 | filename | description |
 |----------|-------------|
-AllPSMs.psmtsv | - |
-AllQuantifiedPeaks.tsv |  - |
-prose.txt | - | 
-AllPSMs_FormattedForPercolator.tab | - | 
-AllQuantifiedPeptides.tsv | - | 
-results.txt | - | 
-AllPeptides.database.psmtsv | - | 
-AllQuantifiedProteinGroups.database.tsv | - |
+AllPSMs.psmtsv | PSM's found |
+AllQuantifiedPeaks.tsv |  Quantified peaks found |
+prose.txt | Run information | 
+AllPSMs_FormattedForPercolator.tab | PSM's found in Percolator format | 
+AllQuantifiedPeptides.tsv | Quantified peptides | 
+results.txt | Summary statistics | 
+AllPeptides.database.psmtsv | Peptides found | 
+AllQuantifiedProteinGroups.database.tsv | Protein groups found |
 
 </details>
 <details>
