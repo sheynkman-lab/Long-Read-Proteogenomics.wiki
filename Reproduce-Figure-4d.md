@@ -14,4 +14,4 @@ Select **`pack`** on the **`peptide`** track.
 
 Now **`right click`** and select **`View`** to see the reproduced **`Figure 4d`**
 
-<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Reproduce-Figure-4d" width=750 height=600>
+<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/UCSC_Figure4d.png" width=800 height=600>
