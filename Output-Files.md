@@ -174,8 +174,8 @@ Output directory: outdir/name/rename_cds
 |----------|-------------|
 | gencode.cds_renamed_exon.gtf | GENCODE gtf file, exons removed and CDS renamed to exon |
 | gencode.transcript_exons_only.gtf | GENCODE gtf file, exons and transcript only |
-| jurkakt.cds_renamed_exon.gtf | PacBio gtf file, exons removed and CDS renamed to exon |
-| jurkat.transcript_exons_only.gtf | PacBio gtf file, exons and transcript only |
+| name.cds_renamed_exon.gtf | PacBio gtf file, exons removed and CDS renamed to exon |
+| name.transcript_exons_only.gtf | PacBio gtf file, exons and transcript only |
 
 
 </details>
@@ -315,17 +315,17 @@ Output directory: outdir/name/track_visualization/database
 
 | filename | description |
 |----------|-------------|
-| jurkat_database_peptides.bed12 | peptide bed alignment |
-jurkat_database_peptides.gtf | peptide gtf alignment |
-jurkat_database_shaded_peptides.bed12 | peptide bed alignment, shaded green |
+| name_database_peptides.bed12 | peptide bed alignment |
+| name_database_peptides.gtf | peptide gtf alignment |
+| name_database_shaded_peptides.bed12 | peptide bed alignment, shaded green |
 
 
 **protein**
 
 | filename | description |
 |----------|-------------|
-| jurkat_hybrid_shaded_cpm.bed12 | protein alignment, shaded by transcript abundance (CPM) |
-jurkat_hybrid_shaded_protein_class.bed12 | protein alignment, shaded by protein classification |
+| name_hybrid_shaded_cpm.bed12 | protein alignment, shaded by transcript abundance (CPM) |
+| name_hybrid_shaded_protein_class.bed12 | protein alignment, shaded by protein classification |
 
 </details>
 </details>
