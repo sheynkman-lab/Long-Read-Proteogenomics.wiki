@@ -2,105 +2,86 @@
 ```diff
 - WARNING - In Development - Functionality incomplete and not guaranteed
 ```
-# Transforming raw long read RNA Seq data and mass spectrometry data into annotated transcript and protein databases with visualization
+### Quick Start
 
-This repository enables the transformation of long read RNAseq data and mass spectrometry data into annotated transcripts and proteins.   It brings together both raw proteomics data and raw single molecule data creates annotated results.   These annotated transcripts and proteins maybe visualised following the step-by-step visualization steps outlined here [insert link to Ben's visualisation how to here].  
+Here, we repeat the steps found in README at the top of this repository, but we will then explore the processes and the steps describing the input files and the output produced in these steps, so that the visitor may reproduce and see themselves.   Throughout - emphasis on what specific files are required to enable a visitor to use this repository to analyze their own results.
 
-This work has both tests with a small toy example as well as full blown analyses performed using jurkat cell lines.   
+It is noted that this is a small vignette, machines will need to be sized to match the number of samples to be processed and their size.  
 
-To orient the user to the steps and the analysis empowered by this workflow, this vignette takes the user through a demonstration/test workflow that any user with a Macbook Pro configured with 16GB of ram and 8 vCPUs could reproduce and inspect the output files.
+This quick start and steps were performed on a MacBook Pro running BigSur Version 11.4 with 16 GB 2667 MHz DDR48 RAM and a 2.3 GHz 8-Core Intel Core i9 processor.
 
-These are the required steps for running the test Vignette:
+The visitor will be walked through the pre-requisites, clone the library and execute with demonstration data also used in the [`GitHub Actions`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/actions/workflows/ci_test_without_sqanti.yml). 
 
-1. Obtain DockerHub account, download and install the Docker Desktop application
-2. Open a terminal window and set up a conda environment
-3. Clone this repository
-4. Run the Nextflow Script
-5. Inspect the results
+#### Obtain the Desktop DockerHub Application
 
-This repository documents the interactive analysis for the results of running the pipeline.
-See the manuscript for methods details. 
+<p align="center"><img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/Moby-logo.png"  width="100" align="right" ></p>
 
-## 1. Obtain DockerHub account, download and install the Docker Desktop application
+In this quick start, [`Dockerhub Desktop Application for the Mac with an Intel Chip`](https://hub.docker.com/editions/community/docker-ce-desktop-mac) was used.
+Follow the instructions there to install.
 
-## 2. Open a terminal window and set up a conda environment
+#### Configure the Desktop DockerHub Application
 
-## 3. Clone this repository
+On the MacBook Pro running BigSur Version 11.4 with 16 GB Ram, It was necessary to configure the Dockerhub resources to use **`6GB`** of Ram.
 
-## 4. Run the Nextflow Script
+<img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/DockerHubDesktopResourceConfigurationMacWithIntelChip.png"  width="600" height="400">
 
-## 5. Inspect the results
+#### Obtain miniconda
 
+On the MacBook Pro, the [`64-bit version of miniconda was downloaded and installed`](https://docs.conda.io/en/latest/miniconda.html) follow the installation instructions.
 
-
-The only prerequisite in this case is a machine with `conda` installed.
-
-> IMPORTANT NOTE:
-Before executing the bash script, make sure your terminal is initialises for using `conda`.
-You can do so by running the following command, depending on you default shell:
-
-i) for `zsh`
-
-```zsh
-## Initialise the terminal for use of conda
-conda init zsh && exec -l zsh
-```
-
-ii) for `bash`
+#### Create and activate a new conda environment `lrp`.
 
 ```bash
-## Initialise the terminal for use of conda
-conda init bash && exec -l bash
+conda create -n lrp
+conda activate lrp
 ```
+#### Install Nextflow.
 
-Copy the following commands in your terminal to reproduce the Jupyter Notebooks analysis:
+Install and set the Nextflow version.
 
 ```bash
-git clone https://github.com/sheynkman-lab/Long-Read-Proteogenomics.git
+conda install -c bioconda nextflow -y
+export NXF_VER=20.01.0
+```
+
+#### Clone this repository 
+
+Now with the environment ready, we can clone.
+
+```bash
+git clone https://
+.com/sheynkman-lab/Long-Read-Proteogenomics
 cd Long-Read-Proteogenomics
-nextflow run main.nf --config conf/test_without_sqanti.config
 ```
 
-After this has finished, follow the visualization vignette to view the results.
+#### Run the pipeline with the test_without_sqanti.config
 
-</details>
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.5163862.svg)](https://doi.org/10.5281/zenodo.5163862)
 
-### b) I have <img src="https://www.aldakur.net/wp-content/uploads/2017/03/docker-logo.png" width="35"/></a> docker but _**not conda**_ available in my system and want to reproduce the analysis
 
-<details>
-<summary> Instructions for environments with docker but not conda available
-</summary>
-
-    
-The only prerequisite in this case is a machine with `docker` installed.
-
-You can use a docker image with conda, like this one for example [`continuumio/miniconda3`](https://hub.docker.com/r/continuumio/miniconda3).
-Copy the following commands in your terminal to reproduce the Jupyter Notebooks analysis:
-
-```
-## use the container, mount it so tha input and output data are available in PWD
-docker run -v $PWD:$PWD -w $PWD -it continuumio/miniconda3
-```
-
-Continue running the commands below (inside the docker container):
-
-```zsh
-## Initialise the terminal for use of conda
-conda init zsh && exec -l zsh
-```
-
-Copy the following commands in your terminal to reproduce the Jupyter Notebooks analysis:
+This Quick start uses the `test_without_sqanti.config` configuration file found in the `conf` directory of this repository.
 
 ```bash
-git clone https://github.com/sheynkman-lab/Long-Read-Proteogenomics.git
-cd Long-Read-Proteogenomics
-conda init zsh && exec -l zsh
+nextflow run main.nf --config conf/test_without_sqanti.config 
 ```
 
-After this has finished, run the bash script `reproduce.sh`:
+This execution, runs all the steps, but leaves out the execution of `Sqanti3` which has special additional annotation features regarding the annotation of the proteins.   
+
+#####
+
+
+#### Run the pipeline with the test_with_sqanti.config
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.5163862.svg)](https://doi.org/10.5281/zenodo.5163862)
+
+
+This Quick start uses the `test_without_sqanti.config` configuration file found in the `conf` directory of this repository.
 
 ```bash
-nextflow run main.nf --config conf/test_without_sqanti.config
+nextflow run main.nf --config conf/test_with_sqanti.config 
 ```
-    
-</details>
+
+
+
+
+To visualize results, please see the [`visualization capabilities of the final annotated results`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis).
