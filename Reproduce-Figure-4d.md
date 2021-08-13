@@ -14,4 +14,4 @@ Now **`right click`** and select **`View`** to see the reproduced **`Figure 4d`*
 
 <img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/UCSC_Figure4d.png" width=800>
 
-Now you can either continue to [`Reproduce Figure 4e`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Reproduce-Figure-4e) or return to the repository [`README`] or the [`Long Read Proteogenomics Home Page`].
+Now you can either continue to [`Reproduce Figure 4e`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Reproduce-Figure-4e) or return to the [`Long Read Proteogenomics Home Page`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki) or to the [`Long Read Proteogenomics GitHub repository README`].
