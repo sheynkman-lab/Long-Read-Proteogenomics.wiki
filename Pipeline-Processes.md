@@ -2,10 +2,10 @@
 <summary>generate_reference_tables</summary>
 
 ## Generate Reference Tables
-> Generates reference tables for downstream pipeline processes
+> Generates reference tables for downstream pipeline processes using the script 
+`prepare_reference_tables.py`, the specific call is given below:
 
 ### tags
-
 * *gencode_gtf*
 * *gencode_transcript_fasta*
 
@@ -18,7 +18,7 @@
 
 ### Input
 
-All input are translated locally within the Nextflow process, *generate_reference_tables* to files from [`channels`](https://www.nextflow.io/docs/latest/channel.html). 
+All input are mapped within the Nextflow process, *generate_reference_tables* to files from [`channels`](https://www.nextflow.io/docs/latest/channel.html). 
 
 * *ch_gencode_gtf*
 * *ch_gencode_transcript_fasta_uncompressed*
