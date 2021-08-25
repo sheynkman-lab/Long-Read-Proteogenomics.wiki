@@ -64,22 +64,79 @@ cd Long-Read-Proteogenomics
 
 #### Run the pipeline with the test_with_sqanti.config
 
-Unlike the version for the quick start uses the longer version uses the `test_with_sqanti.config` configuration file found in the `conf` directory of this repository.
+The input parameters are specified within this configuration file: [test with sqanti configuration](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/conf/test_with_sqanti.config).   Inspecting this file we see reduced file sizes which serve dual purpose of this vignette as well as GitHub actions.   The GitHub actions permit the automatic testing of the processes containerized and used with the Nextflow workflow within this repository.
+
+This configuration file may be run directly from the repository:
+
+```bash
+nextflow run sheynkman-lab/Long-Read-Proteogenomics --config conf/test_with_sqanti.config
+```
+
+or if the user has cloned this repository, it may be run from the command line
 
 ```bash
 nextflow run main.nf --config conf/test_with_sqanti.config 
 ```
 
-This execution, runs all the steps, but leaves out the execution of `Sqanti3` which has special additional annotation features regarding the annotation of the proteins.   
+This execution, runs all the steps, and unlike the quick start, does execute the `Sqanti3` which has special additional annotation features regarding the annotation of the protein and will be discussed within this vignette.
 
-#####
+#### Input Data
 
+Beginning with the `Input data` portion of the configuration file [test with sqanti configuration](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/conf/test_with_sqanti.config), we have the following:
 
-#### Run the pipeline with the test_with_sqanti.config
+```bash
+// Input data
+   gencode_gtf               = 'https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf'
+   gencode_transcript_fasta  = 'https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa'
+   gencode_translation_fasta = 'https://zenodo.org/record/5234651/files/gencode_protein.chr22.fasta'
+   genome_fasta              = 'https://zenodo.org/record/5234651/files/GRCh38.primary_assembly.genome.chr22.fa'
+   hexamer                   = 'https://zenodo.org/record/5234651/files/Human_Hexamer.tsv'
+   logit_model               = 'https://zenodo.org/record/5234651/files/Human_logitModel.RData.gz'
+   normalized_ribo_kallisto  = 'https://zenodo.org/record/5234651/files/kallist_table_rdeplete_jurkat.tsv'
+   primers_fasta             = 'https://zenodo.org/record/5234651/files/NEB_primers.fasta'
+   sample_ccs                = 'https://zenodo.org/record/5234651/files/jurkat.codethon_toy.ccs.bam'
+   sample_kallisto_tpm       = 'https://zenodo.org/record/5234651/files/jurkat_gene_kallisto.tsv'
+   star_genome_dir           = 'https://zenodo.org/record/5234651/files/star_genome.tar.gz'
+   uniprot_protein_fasta     = 'https://zenodo.org/record/5234651/files/uniprot_protein.chr22.fasta'
+```
 
-The input data are obtained from the Zenodo repository for this [test configuration](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/conf/test_with_sqanti.config).   Inspecting this file we see reduced file sizes which serve dual purpose of this vignette as well as GitHub actions.   The GitHub actions permit the automatic testing of the processes containerized and used with the Nextflow workflow within this repository.
+The [`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf), [`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa), [`gencode_translation_fasta`](https://zenodo.org/record/5234651/files/gencode_protein.chr22.fasta) and [`genome_fasta`](https://zenodo.org/record/5234651/files/GRCh38.primary_assembly.genome.chr22.fa) have all been reduced to just `chromosome 22` of the human genome.   Users can use the version of Gencode and compatible assembly of their genome of interest.   Further details of the input parameters are found [here](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Input-Parameters).  
 
+These data then are mapped in the course of the execution of the Nextflow workflow to [`channels`](https://www.nextflow.io/docs/latest/channel.html).  Channels are used by Nextflow to enable parallel processing.  There are two types of channels, [`queue channels`] and [`value channels`].  
+
+The same [`queue channel`] cannot be used more than one time as a process input or as a process output.  If you need to connect a process output channel to more than one process or operator use the into operator to create two (or more) copies of the same channel and use each of them to connect a separate process.   The concept is that the process consumes the channel and this consumption cannot occur more than once.
+
+A value channel 
+As noted by the Nextflow authors and maintainers, a channel has two major properties:
+
+1. Sending a message is an asynchronous operation which completes immediately, without having to wait for the receiving process.
+2. Receiving data is a blocking operation which stops the receiving process until the message has arrived.  
+
+If input files are used by multiple processes, then unique and specific channels for those processes are specified and achieved using a splitting function within Nextflow.   This ability to move execution to parallelization permits scalability not achievable without such data flow parallelization capability. 
+
+In contrast to a [`queue channel`](https://www.nextflow.io/docs/latest/channel.html#queue-channel)  a [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel) a.k.a. singleton channel by definition is bound to a single value and it can be read unlimited times without consuming its content.
+
+Within [`main.nf`], the [`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf) gets mapped to the [`ch_gencode_gtf`] and this is a [`value channel`].   
+
+```bash
+ch_gencode_gtf = Channel.value(file(params.gencode_gtf))
+```
+
+This value channel is used by the following processes:
+
+1. [`generate_reference_tables`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L323-L354)
+2. [`process_generate_star_genome`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L517-L557)
+3. [`sqanti3`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L591-L644)
+4. [`orf_calling`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L869-L914)
+5. [`rename_cds_to_exon`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1010-L1039): A pre-processing step for sqanti3
+6.
+
+#### Summarizing the Detailed View of Processing steps
+
+There are 37 separate processes that are executed in this configuration file.  Some specific to the running of this test vignette, such as the untarring of the compressed star_genome directory.  During the course of execution, Nextflow generates a diagram of the connectivity between channels and their processes as shown here.
 
 ![test_with_sqanti](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/test_with_sqanti_pipeline_dag.svg)
+
+
 
 To visualize results, please see the [`visualization capabilities of the final annotated results`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis).
