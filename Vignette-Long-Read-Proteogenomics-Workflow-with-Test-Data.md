@@ -102,11 +102,10 @@ Beginning with the `Input data` portion of the configuration file [test with sqa
 
 The [`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf), [`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa), [`gencode_translation_fasta`](https://zenodo.org/record/5234651/files/gencode_protein.chr22.fasta) and [`genome_fasta`](https://zenodo.org/record/5234651/files/GRCh38.primary_assembly.genome.chr22.fa) have all been reduced to just `chromosome 22` of the human genome.   Users can use the version of Gencode and compatible assembly of their genome of interest.   Further details of the input parameters are found [here](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Input-Parameters).  
 
-These data then are mapped in the course of the execution of the Nextflow workflow to [`channels`](https://www.nextflow.io/docs/latest/channel.html).  Channels are used by Nextflow to enable parallel processing.  There are two types of channels, [`queue channels`] and [`value channels`].  
+These data then are mapped in the course of the execution of the Nextflow workflow to [`channels`](https://www.nextflow.io/docs/latest/channel.html).  Channels are used by Nextflow to enable parallel processing.  There are two types of channels, [`queue channels`](https://www.nextflow.io/docs/latest/channel.html#queue-channel) and [`value channels`](https://www.nextflow.io/docs/latest/channel.html#value-channel).  
 
-The same [`queue channel`] cannot be used more than one time as a process input or as a process output.  If you need to connect a process output channel to more than one process or operator use the into operator to create two (or more) copies of the same channel and use each of them to connect a separate process.   The concept is that the process consumes the channel and this consumption cannot occur more than once.
+The same [`queue channel`](https://www.nextflow.io/docs/latest/channel.html#queue-channel) cannot be used more than one time as a process input or as a process output.  If you need to connect a process output channel to more than one process or operator use the into operator to create two (or more) copies of the same channel and use each of them to connect a separate process.   The concept is that the process consumes the channel and this consumption cannot occur more than once.
 
-A value channel 
 As noted by the Nextflow authors and maintainers, a channel has two major properties:
 
 1. Sending a message is an asynchronous operation which completes immediately, without having to wait for the receiving process.
@@ -114,9 +113,9 @@ As noted by the Nextflow authors and maintainers, a channel has two major proper
 
 If input files are used by multiple processes, then unique and specific channels for those processes are specified and achieved using a splitting function within Nextflow.   This ability to move execution to parallelization permits scalability not achievable without such data flow parallelization capability. 
 
-In contrast to a [`queue channel`](https://www.nextflow.io/docs/latest/channel.html#queue-channel)  a [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel) a.k.a. singleton channel by definition is bound to a single value and it can be read unlimited times without consuming its content.
+In contrast to a [`queue channel`](https://www.nextflow.io/docs/latest/channel.html#queue-channel)  a [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel) can be read unlimited times without consuming its content.
 
-Within [`main.nf`], the [`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf) gets mapped to the [`ch_gencode_gtf`] and this is a [`value channel`].   
+Within [`main.nf`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/main.nf), the [`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf) gets mapped to the [`ch_gencode_gtf`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L73-L74) and is a [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel).   
 
 ```bash
 ch_gencode_gtf = Channel.value(file(params.gencode_gtf))
@@ -124,12 +123,18 @@ ch_gencode_gtf = Channel.value(file(params.gencode_gtf))
 
 This value channel is used by the following processes:
 
-1. [`generate_reference_tables`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L323-L354)
-2. [`process_generate_star_genome`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L517-L557)
-3. [`sqanti3`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L591-L644)
+1. [`generate_reference_tables`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L323-L354): Generates ensg_gene.tsv, enst_isoname.tsv, gene_ensp.tsv, gene_isoname.tsv, isoname_lens.tsv, gene_lens.tsv and protein_coding_genes.txt from gencode_gtf and gencode_transcript_fasta.
+2. [`process_generate_star_genome`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L517-L557): STAR Alignment run only if sqanti has not been previously been run and if fastq (short read RNAseq) files have been provided.  STAR alignment is run if fastq reads are provided which results in sample junction alignments that are fed to SQANTI3 for classification filtering 
+3. [`sqanti3`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L591-L644): sqanti3 classifies IsoSeq3 isoforms and corrects isoforms using the star junction details relative to the reference genome.
 4. [`orf_calling`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L869-L914)
 5. [`rename_cds_to_exon`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1010-L1039): A pre-processing step for sqanti3
-6.
+6. [`five_prime_utr`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1069-L1102):  Intermediate step for protein classification, determines the 5'UTR status of the protein to determine protein category in latter step
+7. [`filter_protein`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1197-L1225): which filters out proteins from the sqanit3 protein classification that are not pFSM, pNIC, pNNC and are pISMs (either N or C-terminus truncations) and pNNC with junctions after the stop codon.
+8. [`gencode_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1598-L1624): Generates the tracks that can be used in the UCSC genome browser for the gencode database.
+9. [`peptide_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1736-L1836):  Makes peptide tracks use in the UCSC Genome Browser for refined, filtered and hybrid databases
+
+[`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa) is mapped to either the channel `ch_gencode_transcript_fasta` or the `ch_gencode_transcript_fasta_uncompressed channel depending upon whether or not it is compressed. 
+ [`gencode_transcript_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L111-L115).   If the `gencode_transcript_fasta` parameter ends with `gz` the process [`gunzip_gencode_transcript_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L256-L275) is run which then simply `gunzip`'s the file for use and places it into the [`ch_gencode_transcript_fasta_uncompressed`]
 
 #### Summarizing the Detailed View of Processing steps
 
