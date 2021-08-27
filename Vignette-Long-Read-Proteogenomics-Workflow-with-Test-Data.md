@@ -100,6 +100,8 @@ Beginning with the `Input data` portion of the configuration file [test with sqa
    uniprot_protein_fasta     = 'https://zenodo.org/record/5234651/files/uniprot_protein.chr22.fasta'
 ```
 
+##### gencode_gtf and gencode_transcript_fasta
+
 The [`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf), [`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa), [`gencode_translation_fasta`](https://zenodo.org/record/5234651/files/gencode_protein.chr22.fasta) and [`genome_fasta`](https://zenodo.org/record/5234651/files/GRCh38.primary_assembly.genome.chr22.fa) have all been reduced to just `chromosome 22` of the human genome.   Users can use the version of Gencode and compatible assembly of their genome of interest.   Further details of the input parameters are found [here](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Input-Parameters).  
 
 These data then are mapped in the course of the execution of the Nextflow workflow to [`channels`](https://www.nextflow.io/docs/latest/channel.html).  Channels are used by Nextflow to enable parallel processing.  There are two types of channels, [`queue channels`](https://www.nextflow.io/docs/latest/channel.html#queue-channel) and [`value channels`](https://www.nextflow.io/docs/latest/channel.html#value-channel).  
@@ -121,9 +123,84 @@ Within [`main.nf`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blo
 ch_gencode_gtf = Channel.value(file(params.gencode_gtf))
 ```
 
-This value channel is used by the following processes:
+##### gencode_transcript_fasta
+
+[`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa) is mapped to either the channel `ch_gencode_transcript_fasta` or the `ch_gencode_transcript_fasta_uncompressed channel depending upon whether or not it is compressed. 
+
+```bash
+if (params.gencode_transcript_fasta.endsWith('.gz')){
+   ch_gencode_transcript_fasta = Channel.value(file(params.gencode_transcript_fasta))
+} else {
+   ch_gencode_transcript_fasta_uncompressed = Channel.value(file(params.gencode_transcript_fasta))
+}
+```
+
+This permits the handling a compressed (filename ends with `gz`) or not.  Regardless, note that [`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa) gets mapped to a [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel) can be read unlimited times without consuming its content.  
+
+
+If needed (i.e. file ends in `.gz`), there are several processes that perform decompression.
+
+1. [`gunzip_gencode_transcript_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L256-L275):  producing `ch_gencode_transcript_fasta_uncompressed`.
+
+Other decompression processes are:
+
+2. [`gunzip_logit_model`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L190-L209): produces `ch_logit_model_uncompressed`
+
+3. [`untar_mass_spec`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L211-L233): produces two optional sets of file types [`*.raw`] and [`*.mzML| *.mzml`] mapped to channels `ch_mass_spec_raw and `ch_mass_spec_mzml` respectively.
+
+4. [`gunzip_translation_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L235-L254): produces uncompressed files mapped to the `ch_gencode_translation_fasta_uncompressed` channel.
+
+5. [`gunzip_gencom
+
+The ch_gencode_transcript_fasta_uncompressed and ch_gencode_gtf channels are used together only in the process, `generate_reference_tables`:
 
 1. [`generate_reference_tables`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L323-L354): Generates needed tabular data sets to be used in downstream processing including ensg_gene.tsv, enst_isoname.tsv, gene_ensp.tsv, gene_isoname.tsv, isoname_lens.tsv, gene_lens.tsv and protein_coding_genes.txt from gencode_gtf and gencode_transcript_fasta.
+
+##### Mapping References to further Queuing channels.
+
+As previously discussed, while value channels may be indefinitely consumed, [`queue channels`](https://www.nextflow.io/docs/latest/channel.html#queue-channel) are a means by which gating and ordering of the parallel processing is controlled.   
+
+The [`generate_reference_tables`] produces `7` output results, `4` of which will be consumed by multiple `processes`.
+
+###### ch_protein_coding_genes
+
+```bash
+// partition channels for use by multiple modules
+ch_protein_coding_genes.into{
+  ch_protein_coding_genes_gencode_fasta
+  ch_protein_coding_genes_filter_sqanti
+}
+```
+
+###### ch_ensg_gene
+
+```bash
+ch_ensg_gene.into{
+  ch_ensg_gene_filter
+  ch_ensg_gene_six_frame
+  ch_ensg_gene_pclass
+}
+```
+
+###### ch_gene_lens
+
+```
+ch_gene_lens.into{
+  ch_gene_lens_transcriptome
+  ch_gene_lens_aggregate
+}
+
+###### ch_gene_isoname
+ch_gene_isoname.into{
+  ch_gene_isoname_pep_viz
+  ch_gene_isoname_pep_analysis
+}
+```
+
+##### ch_gencode_gtf
+
+Additionally, `ch_gencode_gtf` is used by the following next processes.
+
 2. [`process_generate_star_genome`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L517-L557): STAR Alignment run only if sqanti has not been previously been run and if fastq (short read RNAseq) files have been provided.  STAR alignment is run if fastq reads are provided which results in sample junction alignments that are fed to SQANTI3 for classification filtering 
 3. [`sqanti3`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L591-L644): sqanti3 classifies IsoSeq3 isoforms and corrects isoforms using the star junction details relative to the reference genome if short read fastq files are provided.
 4. [`orf_calling`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L869-L914): 
@@ -134,12 +211,16 @@ This value channel is used by the following processes:
 8. [`gencode_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1598-L1624): Generates the tracks that can be used in the UCSC genome browser for the gencode database.
 9. [`peptide_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1736-L1836):  Makes peptide tracks use in the UCSC Genome Browser for refined, filtered and hybrid databases
 
-[`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa) is mapped to either the channel `ch_gencode_transcript_fasta` or the `ch_gencode_transcript_fasta_uncompressed channel depending upon whether or not it is compressed. 
- [`gencode_transcript_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L111-L115).   If the `gencode_transcript_fasta` parameter ends with `gz` the process [`gunzip_gencode_transcript_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L256-L275) is run which then simply `gunzip`'s the file for use and places it into the [`ch_gencode_transcript_fasta_uncompressed`]
+##### gencode_translation_fasta
+
+Using the output of the prepare_reference_tables process, mapped to the queue channel `ch_protein_coding_genes_gencode_fasta` and the [`gencode_translation_fasta`] and the process 
+
+10. [`make_gencode_database`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L379-L407):  The process clusters same-protein GENCODE entries and produces a non-redundant gencode_protein.fasta file and gencode_isoname_clusters containing transcript accessions that were clustered
+
 
 #### Summarizing the Detailed View of Processing steps
 
-There are 37 separate processes that are executed in this configuration file.  Some specific to the running of this test vignette, such as the untarring of the compressed star_genome directory.  During the course of execution, Nextflow generates a diagram of the connectivity between channels and their processes as shown here.
+There are `37` separate processes that are executed in this configuration file.  Some specific to the running of this test vignette, such as the untarring of the compressed star_genome directory.  During the course of execution, Nextflow generates a diagram of the connectivity between channels and their processes as shown here.
 
 ![test_with_sqanti](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/test_with_sqanti_pipeline_dag.svg)
 
