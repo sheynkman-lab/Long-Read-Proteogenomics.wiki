@@ -225,7 +225,132 @@ Outputs mapped to queue channels for subsequent processing by other processes ar
 
 ### CPAT
 
+[`CPAT`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L810-L857) is a bioinformatics tool to predict an RNA’s coding probability based on the RNA sequence characteristics. To achieve this goal, CPAT calculates scores of sequence-based features from a set of known protein-coding genes and background set of non-coding genes.
+
+* ORF size
+* ORF coverage
+* Fickett score
+* Hexamer usage bias
+
+[CPAT](https://cpat.readthedocs.io/en/latest/) builds a logistic regression model using these 4 features as predictor variables and the “protein-coding status” as the response variable. After evaluating the performance and determining the probability cutoff, the model can be used to predict new RNA sequences.
+
+Output produced is as follows:
+```bash
+results/jurkat_chr22/cpat/
+├── CPAT_run_info.log
+├── jurkat_chr22.ORF_prob.best.tsv
+├── jurkat_chr22.ORF_prob.tsv
+├── jurkat_chr22.ORF_seqs.fa
+├── jurkat_chr22.no_ORF.txt
+├── jurkat_chr22.r
+├── jurkat_chr22_cpat.error
+└── jurkat_chr22_cpat.output
+```
+
+Three of these are passed to downstream processes
+
+* `ch_cpat_all_orfs` comes from `jurkat_chr22.ORF_prob.tsv`
+
+* `ch_cpat_best_orf` comes from `jurkat_chr22.ORF_prob.best.tsv`
+
+* `ch_cpat_protein_fasta` comes from `jurkat_chr22.ORF_seqs.fa`
+
+### Transcriptome Summary
+
+[`transcriptome_summary`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L766-L800) compares the abundance (CPM) based upon long-read sequencing to the abundances (TPM) inferred from short-read sequencing as computed by Kallisto (analyzed outside of this pipeline), additionally produces a pacbio_gene reference table.
+
+```bash
+results/jurkat_chr22/transcriptome_summary/
+├── gene_level_tab.tsv
+├── pb_gene.tsv
+└── sqanti_isoform_info.tsv
+```
+
+The three outputs are passed to downstream processes as follows:
+
+* `ch_gene_level` comes from `gene_level_tab.tsv`
+
+* `ch_sqanti_isoform_info` comes from `sqanti_isoform_info.tsv`
+
+* `ch_pb_gene` comes from `pb_gene.tsv`
+
 ## Proteogenomic Processes
+
+### six frame translation
+
+[`six_frame_translation`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L734-L763) generates a fasta file of all possible protein sequences derivable from each PacBio transcript translating the fasta file in all six frames(3+, 3-).  This is used to examine what peptides could theoretically match the peptides found via a mass spectrometry search against GENCODE.
+
+Output is just one file
+```bash
+results/jurkat_chr22/pacbio_6frm_gene_grouped/
+└── jurkat_chr22.6frame.fasta
+```
+
+this file is mapped to the following queue channel
+
+* `ch_six_frame` from `jurkat_chr22.6frame.fasta`
+
+### ORF calling
+
+[`orf_calling`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L869-L914) Selects the most plausible ORF from each PacBio flnc transcript, using the following information:
+
+* comparison of ATG start in transcript to reference (GENCODE) - selecitng the ORF with ATG start matching the one in the reference if it exists.
+
+* coding probability score from CPAT
+
+* number of upstream ATGs for the condidate ORF - decreasing the score as the number of upstream ATGs increases using sigmoid function.
+
+Additionally provides calling confidence of each ORF called
+
+* Clear Best ORF : best score and fewest upstream ATGs for all called ORFs
+
+* Plausible ORF : not clearly the best, but with a decent CPAT coding score (> 0.364)
+
+* Low quality ORF : low CPAT coding score (< 0.364)
+
+The output is a single file:
+
+```bash
+results/jurkat_chr22/orf_calling/
+└── jurkat_chr22_best_orf.tsv
+```
+
+* `ch_best_orf` comes from `jurkat_chr22_best_orf.tsv`
+
+In this case, this queue channel is split to be consumed by `4` downstream processes
+
+```bash
+ch_best_orf.into{
+  ch_best_orf_refine
+  ch_best_orf_cds
+  ch_best_orf_sqanti_protein
+  ch_best_orf_pclass
+}
+```
+
+### ORF Calling: refine_orf_database
+
+[`refine_orf_database`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L923-L956) 
+
+* filters ORF database to include only accessions with a CPAT coding score above a threshold (default is 0.0),
+
+* filters ORFS to only include ORFs that have a stop codon
+
+* Collapses transcripts that produce the same protein into one entry, keeping a base accession (first alphanumeric).
+
+* Abundances of transcripts (CPM) are also collapsed during this process.
+
+Output is: 
+```bash
+results/jurkat_chr22/refined_database/
+├── jurkat_chr22_orf_refined.fasta
+└── jurkat_chr22_orf_refined.tsv
+```
+These output are mapped to the following queue channels:
+
+* `ch_refined_info` is mapped from `jurkat_chr22_orf_refined.fasta`
+
+* `ch_sample_fasta_refine` 
 
 ## Proteomic Processes
 
@@ -335,10 +460,6 @@ Using the output of the prepare_reference_tables channel, `ch_protein_coding_gen
 ##### Process_generate_star_genome
 
 9. [`process_generate_star_genome`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L517-L557): STAR Alignment run only if sqanti has not been previously been run and if fastq (short read RNAseq) files have been provided.  STAR alignment is run if fastq reads are provided which results in sample junction alignments that are fed to SQANTI3 for classification filtering 
-
-
-11. [`orf_calling`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L869-L914): 
- Selects the most plausible ORF from each PacBio flnc transcript. 
 
 12. [`rename_cds_to_exon`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1010-L1039): A pre-processing step for sqanti3
 
