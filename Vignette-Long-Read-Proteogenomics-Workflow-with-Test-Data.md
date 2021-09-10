@@ -111,6 +111,8 @@ In our case the output directory is called `results` and the `name` provided in 
 
 Using the `tree` command on the MacOS, install using `brew install tree` from a terminal window, need [`Homebrew`](https://treehouse.github.io/installation-guides/mac/homebrew)
 
+#### Results
+
 We see the first level down two directories, `results` and `pipeline_info`.   
 
 ```bash
@@ -119,7 +121,9 @@ results
 └── pipeline_info
 ```
 
-The `pipeline_info` directory contains useful files that are helpful in sizing, running and determining scaling options on this workflow.
+##### Pipeline Information
+
+The `pipeline_info` directory contains Nextflow generated files that are helpful in sizing, running and determining scaling options on this workflow.
 
 ```bash
 results/pipeline_info/
@@ -130,11 +134,23 @@ results/pipeline_info/
 └── test_with_sqanti_pipeline_dag.svg
 ```
 
-Looking at the 
+We can inspect the `execution_report.html` downloading it as it was run with this configuration file previously by downloading it from Zenodo and opening it up in a browser.
 
-![`execution_report.html`](https://raw.githubusercontent.com/sheynkman-lab/Long-Read-Proteogenomics/main/docs/images/test_execution_report.html)
+```bash
+wget https://zenodo.org/record/5234651/files/execution_report.html
+```
 
-#### Summarizing the Detailed View of Processing steps
+Nextflow generates this report and inspecting it in a browser reveals many runtime details useful for review of the execution and planning for future executions.  It contains tab selectable Summary, Resources and Tasks.   Tasks show information about each task in the workflow.  You can search for specific values, the filters include Metrics, Metadata and All.  You can look at each of the tasks all together.  All details are contained, including which container was used for each process, status for the run and a has to guide the user to the work directory under which the task was run, useful for debugging.
+
+Inspecting the `execution_timeline.html`, also downloading it from Zenodo:
+
+```bash
+wget https://zenodo.org/record/5234651/files/execution_timeline.html
+```
+
+Opening this file in the browser we can see each of the processes as they executed and how long they took.  Very useful for understanding what occurs when and how much CPU time the processes took.  
+
+##### Summarizing the Detailed View of Processing steps
 
 There are `37` separate processes that are executed in this configuration file.  Some specific to the running of this test vignette, such as the untarring of the compressed star_genome directory.  During the course of execution, Nextflow generates a diagram of the connectivity between channels and their processes as shown here.
 
@@ -142,10 +158,44 @@ There are `37` separate processes that are executed in this configuration file. 
 
 It appears to be quite complex, in the following steps, we will walk the user through the processes, inputs, and outputs.
 
+#### Results/jurkat_chr22
+
+Using the name specified in the main arguments, the output of each of the tasks/processes executed by Nextflow, produced by the scripts and published to these subdirectories using the `PublishDir` command within the process definition.
+
+```bash
+results/jurkat_chr22/
+├── accession_mapping
+├── cpat
+├── gencode_db
+├── hybrid_protein_database
+├── isoseq3
+├── metamorpheus
+├── novel_peptides
+├── orf_calling
+├── pacbio_6frm_gene_grouped
+├── pacbio_cds
+├── peptide_analysis
+├── protein_classification
+├── protein_filter
+├── protein_gene_rename
+├── protein_group_compare
+├── raw_convert
+├── reference_tables
+├── refined_database
+├── rename_cds
+├── sqanti3
+├── sqanti3-filtered
+├── sqanti_protein
+├── star
+├── track_visualization
+└── transcriptome_summary
+```
+
+Though there are `37` processes defined in the `Nextflow` `main.nf` there are only `25` that produce output to this results directory.
 
 #### Input Data
 
-Beginning with the `Input data` portion of the configuration file [test with sqanti configuration](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/conf/test_with_sqanti.config), we have the following:
+The `Input data` portion of the configuration file [test with sqanti configuration](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/conf/test_with_sqanti.config), we have the following:
 
 ```bash
 // Input data
@@ -174,17 +224,11 @@ There are two types of Nextflow channels:
 
 A [`queue channel`](https://www.nextflow.io/docs/latest/channel.html#queue-channel) cannot be used more than one time as a process input or as a process output.  
 
-To have process output used by more than one process, we basically clone the channel, making identical copies to permit consumption by multiple processes.
-
-##### gencode_gtf is a value channel
-
 [`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf) gets mapped to the [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel [`ch_gencode_gtf`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L73-L74).  
 
 ```bash
 ch_gencode_gtf = Channel.value(file(params.gencode_gtf))
 ```
-
-##### gencode_transcript_fasta is a value channel
 
 [`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa) is mapped to either the channel `ch_gencode_transcript_fasta` or the `ch_gencode_transcript_fasta_uncompressed channel depending upon whether or not it is compressed. 
 
@@ -198,7 +242,7 @@ if (params.gencode_transcript_fasta.endsWith('.gz')){
 
 This permits the handling a compressed (filename ends with `gz`) or not.  Regardless, note that [`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa) gets mapped to a [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel) can be read unlimited times without consuming its content.  
 
-There are several processes that offer file decompression.
+There are several processes that offer file decompression, we discuss them first and then we will discuss the main processing steps.
 
 ##### Decompression Processes
 
@@ -216,15 +260,13 @@ Other decompression processes are:
 
 6. [`gunzip_uniprot_protein_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L298-L317): produces the uncompressed files mapped to the `ch_uniprot_protein_fasta_uncompressed` channel.
 
-#### Ground Work Processes
+#### Preparation Processes
 
 ##### Generate Reference Tables
 
 7. [`generate_reference_tables`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L323-L354): The ch_gencode_transcript_fasta_uncompressed and ch_gencode_gtf channels are used together only in this process.  This setup process generates needed tabular data sets to be used in downstream processing including ensg_gene.tsv, enst_isoname.tsv, gene_ensp.tsv, gene_isoname.tsv, isoname_lens.tsv, gene_lens.tsv and protein_coding_genes.txt from gencode_gtf and gencode_transcript_fasta.
 
-
-
-[`generate_reference_tables`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L323-L354) process creates several [`queue channels`](https://www.nextflow.io/docs/latest/channel.html#queue-channel). These are split as follows:
+This process creates several [`queue channels`](https://www.nextflow.io/docs/latest/channel.html#queue-channel). These are split as follows:
 
 * [`ch_protein_coding_genes`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L356-L360) is split into [`ch_protein_coding_genes_gencode_fasta`] to be consumed by process [`make_gencode_database`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L379-L415) and [`ch_protein_coding_genes_filter_sqanti`] to be consumed by process [`filter_sqanti`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L655-L731).
 
@@ -240,30 +282,24 @@ Using the output of the prepare_reference_tables channel, `ch_protein_coding_gen
 
 8. [`make_gencode_database`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L379-L407):  The process clusters same-protein GENCODE entries and produces a non-redundant gencode_protein.fasta file and gencode_isoname_clusters containing transcript accessions that were clustered.   These are represented in one file that goes 
 
+##### Process_generate_star_genome
 
+9. [`process_generate_star_genome`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L517-L557): STAR Alignment run only if sqanti has not been previously been run and if fastq (short read RNAseq) files have been provided.  STAR alignment is run if fastq reads are provided which results in sample junction alignments that are fed to SQANTI3 for classification filtering 
 
-##### ch_gencode_gtf
+10. [`sqanti3`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L591-L644): sqanti3 classifies IsoSeq3 isoforms and corrects isoforms using the star junction details relative to the reference genome if short read fastq files are provided.
 
-Additionally, `ch_gencode_gtf` is used by the following next processes.
-
-8. [`process_generate_star_genome`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L517-L557): STAR Alignment run only if sqanti has not been previously been run and if fastq (short read RNAseq) files have been provided.  STAR alignment is run if fastq reads are provided which results in sample junction alignments that are fed to SQANTI3 for classification filtering 
-
-9. [`sqanti3`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L591-L644): sqanti3 classifies IsoSeq3 isoforms and corrects isoforms using the star junction details relative to the reference genome if short read fastq files are provided.
-
-10. [`orf_calling`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L869-L914): 
+11. [`orf_calling`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L869-L914): 
  Selects the most plausible ORF from each PacBio flnc transcript. 
 
-11. [`rename_cds_to_exon`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1010-L1039): A pre-processing step for sqanti3
+12. [`rename_cds_to_exon`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1010-L1039): A pre-processing step for sqanti3
 
-12. [`five_prime_utr`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1069-L1102):  Intermediate step for protein classification, determines the 5'UTR status of the protein to determine protein category in latter step
+13. [`five_prime_utr`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1069-L1102):  Intermediate step for protein classification, determines the 5'UTR status of the protein to determine protein category in latter step
 
-13. [`filter_protein`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1197-L1225): which filters out proteins from the sqanit3 protein classification that are not pFSM, pNIC, pNNC and are pISMs (either N or C-terminus truncations) and pNNC with junctions after the stop codon.
+14. [`filter_protein`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1197-L1225): which filters out proteins from the sqanit3 protein classification that are not pFSM, pNIC, pNNC and are pISMs (either N or C-terminus truncations) and pNNC with junctions after the stop codon.
 
-14. [`gencode_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1598-L1624): Generates the tracks that can be used in the UCSC genome browser for the gencode database.
+15. [`gencode_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1598-L1624): Generates the tracks that can be used in the UCSC genome browser for the gencode database.
 
-15. [`peptide_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1736-L1836):  Makes peptide tracks use in the UCSC Genome Browser for refined, filtered and hybrid databases
-
-##### gencode_translation_fasta
+16. [`peptide_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1736-L1836):  Makes peptide tracks use in the UCSC Genome Browser for refined, filtered and hybrid databases
 
 
 To visualize results, please see the [`visualization capabilities of the final annotated results`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis).
