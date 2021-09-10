@@ -2,7 +2,7 @@
 ```diff
 - WARNING - In Development - Functionality incomplete and not guaranteed
 ```
-### Start
+## Setting up
 
 Here, we repeat the steps found in README at the top of this repository, but we will work with all the processes found in this repository and describe the input files, the processing results and the output produced in these steps, so that the visitor may reproduce and see themselves.   Throughout - emphasis on what specific files are required to enable a visitor to use this repository to analyze their own results.
 
@@ -20,14 +20,14 @@ Succeeded   : 37
 
 The visitor will be walked through the pre-requisites, clone the library and execute with demonstration data also used in the [`GitHub Actions`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/actions/workflows/ci_test_with_sqanti.yml). 
 
-#### Obtain the Desktop DockerHub Application
+### Obtain the Desktop DockerHub Application
 
 <p align="center"><img src="https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/Moby-logo.png"  width="100" align="right" ></p>
 
 In this quick start, [`Dockerhub Desktop Application for the Mac with an Intel Chip`](https://hub.docker.com/editions/community/docker-ce-desktop-mac) was used.
 Follow the instructions there to install.
 
-#### Configure the Desktop DockerHub Application
+### Configure the Desktop DockerHub Application
 
 On the MacBook Pro running BigSur Version 11.4 with 16 GB RAM, It was necessary to configure the Dockerhub resources to use **`6GB`** of RAM.
 
@@ -37,13 +37,13 @@ On the MacBook Pro running BigSur Version 11.4 with 16 GB RAM, It was necessary 
 
 On the MacBook Pro, the [`64-bit version of miniconda was downloaded and installed`](https://docs.conda.io/en/latest/miniconda.html) follow the installation instructions.
 
-#### Create and activate a new conda environment `lrp`.
+### Create and activate a new conda environment `lrp`.
 
 ```bash
 conda create -n lrp
 conda activate lrp
 ```
-#### Install Nextflow.
+### Install Nextflow.
 
 Install and set the Nextflow version.
 
@@ -52,7 +52,7 @@ conda install -c bioconda nextflow -y
 export NXF_VER=20.01.0
 ```
 
-#### Clone this repository 
+### Clone this repository 
 
 Now with the environment ready, we can clone.
 
@@ -62,7 +62,7 @@ git clone https://
 cd Long-Read-Proteogenomics
 ```
 
-#### Run the pipeline with the test_with_sqanti.config
+## Execute
 
 The input parameters are specified within this configuration file: [test with sqanti configuration](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/conf/test_with_sqanti.config).   Inspecting this file we see reduced file sizes which serve dual purpose of this vignette as well as GitHub actions.   The GitHub actions permit the automatic testing of the processes containerized and used with the Nextflow workflow within this repository.
 
@@ -80,38 +80,20 @@ nextflow run main.nf --config conf/test_with_sqanti.config
 
 This execution, runs all the steps, and unlike the quick start, does execute the `Sqanti3` which has special additional annotation features regarding the annotation of the protein and will be discussed within this vignette.
 
-Nextflow workflow main.nf accomplishes the processing of several (37) processes some in parallel and some in series.  The flow through these processes is managed by channels which will be highlighted below.  In general, however, the pattern is quite simple.  Input, Process, Output.
 
-#### Configuration File Main Arguments
+## Nextflow PublishDir
 
-In the Nextflow setup in the `Main arguments` portion of the configuration file, we have the following:
+In the Nextflow setup in the `Main arguments` portion of the configuration file, the `name` is for the `PublishDir` output directory
+
 ```bash
-   // Main arguments:
-   coding_score_cutoff       = 0.0
-   config_profile_name       = 'Test with Sqanti'
-   config_profile_description= 'Minimal test with Sqanti and metamorphesis limited to chr22'
-   fastq_read_1              = 'https://zenodo.org/record/5234651/files/test_for_ben_r1.fastq.gz'
-   fastq_read_2              = 'https://zenodo.org/record/5234651/files/test_for_ben_r2.fastq.gz'
-   lower_cpm                 = 3
-   lower_kb                  = 1
-   mass_spec                 = 'https://zenodo.org/record/5234651/files/mass_spec_test.tar.gz'
-   max_cpus                  = 2
-   metamorpheus_toml         = false
    name                      = 'jurkat_chr22'
-   protein_coding_only       = false
-   rescue_resolve_toml       = 'https://zenodo.org/record/5234651/files/Task1SearchTaskconfig_rescue_resolve.toml'
-   upper_kb                  = 4
 ```
-
-the `name` is used together within each of the processes to capture as output the process steps, these then are available for post-processing analysis.  
 
 A Nextflow process has the pattern:  input, process, output -- the process is a script.  Additionally, there is an option to publish the results -- where these results go is setup as a relative directory defined by the user - in our case, the results of each of the processes by is defined by the `params.outdir/params.name` as well a further subdirectory.   Keeping the relative path information easy for the user to follow and understand.
 
-In our case the output directory is called `results` and the `name` provided in the configuration file is `jurkat_chr21`.  
-
 Using the `tree` command on the MacOS, install using `brew install tree` from a terminal window, need [`Homebrew`](https://treehouse.github.io/installation-guides/mac/homebrew)
 
-#### Results
+## Results
 
 We see the first level down two directories, `results` and `pipeline_info`.   
 
@@ -120,45 +102,9 @@ results
 ├── jurkat_chr22
 └── pipeline_info
 ```
+## Results/jurkat_chr22
 
-##### Pipeline Information
-
-The `pipeline_info` directory contains Nextflow generated files that are helpful in sizing, running and determining scaling options on this workflow.
-
-```bash
-results/pipeline_info/
-├── execution_report.html
-├── execution_timeline.html
-├── execution_trace.txt
-├── pipeline_dag.svg
-└── test_with_sqanti_pipeline_dag.svg
-```
-
-We can inspect the `execution_report.html` downloading it as it was run with this configuration file previously by downloading it from Zenodo and opening it up in a browser.
-
-```bash
-wget https://zenodo.org/record/5234651/files/execution_report.html
-```
-
-Nextflow generates this report and inspecting it in a browser reveals many runtime details useful for review of the execution and planning for future executions.  It contains tab selectable Summary, Resources and Tasks.   Tasks show information about each task in the workflow.  You can search for specific values, the filters include Metrics, Metadata and All.  You can look at each of the tasks all together.  All details are contained, including which container was used for each process, status for the run and a has to guide the user to the work directory under which the task was run, useful for debugging.
-
-Inspecting the `execution_timeline.html`, also downloading it from Zenodo:
-
-```bash
-wget https://zenodo.org/record/5234651/files/execution_timeline.html
-```
-
-Opening this file in the browser we can see each of the processes as they executed and how long they took.  Very useful for understanding what occurs when and how much CPU time the processes took.  
-
-##### Summarizing the Detailed View of Processing steps
-
-There are `37` separate processes that are executed in this configuration file.  Some specific to the running of this test vignette, such as the untarring of the compressed star_genome directory.  During the course of execution, Nextflow generates a diagram of the connectivity between channels and their processes as shown here.
-
-![`test_with_sqanti_pipeline_dag.svg`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/test_with_sqanti_pipeline_dag.svg)
-
-It appears to be quite complex, in the following steps, we will walk the user through the processes, inputs, and outputs.
-
-#### Results/jurkat_chr22
+In our case the output directory is called `results` and the `name` provided in the configuration file is `jurkat_chr22`.  
 
 Using the name specified in the main arguments, the output of each of the tasks/processes executed by Nextflow, produced by the scripts and published to these subdirectories using the `PublishDir` command within the process definition.
 
@@ -190,6 +136,110 @@ results/jurkat_chr22/
 ├── track_visualization
 └── transcriptome_summary
 ```
+
+## Pipeline Information
+
+The `pipeline_info` directory contains Nextflow generated files that are helpful in sizing, running and determining scaling options on this workflow.
+
+```bash
+results/pipeline_info/
+├── execution_report.html
+├── execution_timeline.html
+├── execution_trace.txt
+├── pipeline_dag.svg
+└── test_with_sqanti_pipeline_dag.svg
+```
+
+We can inspect the `execution_report.html` downloading it as it was run with this configuration file previously by downloading it from Zenodo and opening it up in a browser.
+
+```bash
+wget https://zenodo.org/record/5234651/files/execution_report.html
+```
+
+Nextflow generates this report and inspecting it in a browser reveals many runtime details useful for review of the execution and planning for future executions.  It contains tab selectable Summary, Resources and Tasks.   Tasks show information about each task in the workflow.  You can search for specific values, the filters include Metrics, Metadata and All.  You can look at each of the tasks all together.  All details are contained, including which container was used for each process, status for the run and a has to guide the user to the work directory under which the task was run, useful for debugging.
+
+Inspecting the `execution_timeline.html`, also downloading it from Zenodo:
+
+```bash
+wget https://zenodo.org/record/5234651/files/execution_timeline.html
+```
+
+Opening this file in the browser we can see each of the processes as they executed and how long they took.  Very useful for understanding what occurs when and how much CPU time the processes took.  
+
+## Workflow Overview
+
+Back to our workflow
+
+![`Long Read Proteomics Workflow`](https://user-images.githubusercontent.com/12956799/110397183-5c041b00-803f-11eb-9ba7-02352dab5656.png)
+
+This workflow uses `Established Tools` and `Custom Tools` to bring together `Transcriptomic`, `Proteogenomic` and `Proteomic` information to make sample-specific annotated databases, permitting analysis and visualization of sample specific results.
+
+
+## Transcriptomic Processes
+
+Beginning with [`Circular Consensus Reads`](https://www.nature.com/articles/s41587-019-0217-9), the IsoSeq3 process is executed to produced polished transcripts which are input to Sqanti3 for Isoform and Junction Annotations and Isoform Structures, CPAT which produces the beginning input required for the Proteogenomic processes of ORF Predictions, ORF calls and Database annotations, and the 6-Frame translation databases.   
+
+### IsoSeq3 process
+
+[`IsoSeq3 process`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L435-L491) uses as input `ch_sample_ccs`, `ch_genome_fasta_isoseq` and `ch_primers_fasta` files and produces in the `results/jurkat_chr22/isoseq3` directory. 
+
+```bash
+results/jurkat_chr22/isoseq3/
+├── jurkat_chr22.collapsed.abundance.txt
+├── jurkat_chr22.collapsed.fasta
+├── jurkat_chr22.collapsed.gff
+├── jurkat_chr22.collapsed.report.json
+├── jurkat_chr22.demult.lima.summary
+├── jurkat_chr22.flnc.bam
+├── jurkat_chr22.flnc.bam.pbi
+└── jurkat_chr22.flnc.filter_summary.json
+```
+
+Only two outputs are mapped to queue channels for subsequent processing by other processes:
+
+* `ch_isoseq_gtf` mapped from `jurkat_chr22.collapsed_gff` and
+
+* `ch_fl_count` mapped from `jurkat_ch22.collapsed_abundance.txt`.
+
+### Sqanti3
+
+[`sqanti3`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L591-L644): sqanti3 classifies IsoSeq3 isoforms and corrects isoforms using the star junction details relative to the reference genome if short read fastq files are provided.
+
+```bash
+results/jurkat_chr22/sqanti3
+├── jurkat_chr22.params.txt
+├── jurkat_chr22_classification.txt
+├── jurkat_chr22_corrected.fasta
+├── jurkat_chr22_corrected.gtf
+├── jurkat_chr22_junctions.txt
+└── jurkat_chr22_sqanti_report.pdf
+```
+
+Outputs mapped to queue channels for subsequent processing by other processes are:
+
+* `ch_sample_unfiltered_classification` from `jurkat_chr22_classification.txt`, 
+
+* `ch_sample_unfiltered_fasta` from `jurkat_chr22_corrected.fasta`
+
+* `ch_sample_unfiltered_gtf` from `jurkat_chr22_corrected_gtf`
+
+### CPAT
+
+## Proteogenomic Processes
+
+## Proteomic Processes
+
+## Utility Processes
+
+
+##### Detailed View of Processing steps
+
+There are `37` separate processes that are executed in this configuration file.  Some specific to the running of this test vignette, such as the untarring of the compressed star_genome directory.  During the course of execution, Nextflow generates a diagram of the connectivity between channels and their processes as shown here.
+
+![`test_with_sqanti_pipeline_dag.svg`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/test_with_sqanti_pipeline_dag.svg)
+
+It appears to be quite complex, in the following steps, we will walk the user through the processes, inputs, and outputs.
+
 
 Though there are `37` processes defined in the `Nextflow` `main.nf` there are only `25` that produce output to this results directory.
 
@@ -286,7 +336,6 @@ Using the output of the prepare_reference_tables channel, `ch_protein_coding_gen
 
 9. [`process_generate_star_genome`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L517-L557): STAR Alignment run only if sqanti has not been previously been run and if fastq (short read RNAseq) files have been provided.  STAR alignment is run if fastq reads are provided which results in sample junction alignments that are fed to SQANTI3 for classification filtering 
 
-10. [`sqanti3`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L591-L644): sqanti3 classifies IsoSeq3 isoforms and corrects isoforms using the star junction details relative to the reference genome if short read fastq files are provided.
 
 11. [`orf_calling`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L869-L914): 
  Selects the most plausible ORF from each PacBio flnc transcript. 
