@@ -328,7 +328,7 @@ ch_best_orf.into{
 }
 ```
 
-### ORF Calling: refine_orf_database
+### Refined DB Generation
 
 [`refine_orf_database`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L923-L956) 
 
@@ -351,6 +351,68 @@ These output are mapped to the following queue channels:
 * `ch_refined_info` is mapped from `jurkat_chr22_orf_refined.fasta`
 
 * `ch_sample_fasta_refine` 
+
+### Rename CDS to Exon
+
+[`rename_cds_to_exon`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1010-L1039) 
+
+This routine performs the following functions:
+
+* Preprocessing step to SQANTI Protein
+ 
+* CDS is renamed to exon and transcript stop and start
+ 
+* locations are updated to reflect CDS start and stop
+
+The output produced is:
+
+```bash
+results/jurkat_chr22/rename_cds/
+├── gencode.cds_renamed_exon.gtf
+├── gencode.transcript_exons_only.gtf
+├── jurkat_chr22.cds_renamed_exon.gtf
+└── jurkat_chr22.transcript_exons_only.gtf
+```
+
+These output files are mapped to the following queue channels:
+
+* `ch_sample_cds_renamed` is mapped from `jurkat_chr22.cds_renamed_exon.gtf`
+
+* `ch_sample_transcript_exon_only` is mapped from `jurkat_chr22.transcript_exons_only.gtf`
+
+* `ch_ref_cds_renamed` is mapped from `gencode.cds_renamed_exon.gtf`
+
+* `ch_ref_transcript_exon_only` is mapped from `gencode.transcript_exons_only.gtf`
+
+### SQANTI Protein
+
+This routine [`sqanti_protein`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1041-L1066) classifies protein splice sites and calculates additional statistics for the start and stop of an ORF.
+
+The output produced is captured in a single file:
+
+```bash
+results/jurkat_chr22/sqanti_protein/
+└── jurkat_chr22.sqanti_protein_classification.tsv
+```
+
+This file is mapped to the following queue channel
+
+* `ch_sqanti_protein_classification` is mapped from `jurkat_chr22.sqanti_protein_classification.tsv`
+
+### 5' UTR
+
+The routine [`five_prime_utr`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1069-L1103) determines the 5' UTR status and is an intermediate step for protein classification.   The 5' UTR determination status is necessary for the latter step of protein category classification.
+
+The output produced is captured in a single file:
+
+```bash
+results/jurkat_chr22/5p_utr/
+└── jurkat_chr22.sqanti_protein_classification_w_5utr_info.tsv
+```
+
+This file is mapped to the following queue channel
+
+* `ch_sqanti_protein_classification_w_5utr` is mapped from `jurkat_chr22.sqanti_protein_classification_w_5utr_info.tsv`
 
 ## Proteomic Processes
 
