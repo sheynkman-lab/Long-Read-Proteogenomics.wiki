@@ -1,7 +1,5 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.5234651.svg)](https://doi.org/10.5281/zenodo.5234651)
-```diff
-- WARNING - In Development - Functionality incomplete and not guaranteed
-```
+
 ## Setting up
 
 Here, we repeat the steps found in README at the top of this repository, but we will work with all the processes found in this repository and describe the input files, the processing results and the output produced in these steps, so that the visitor may reproduce and see themselves.   Throughout - emphasis on what specific files are required to enable a visitor to use this repository to analyze their own results.
@@ -168,12 +166,64 @@ Opening this file in the browser we can see each of the processes as they execut
 
 ## Workflow Overview
 
-Back to our workflow
-
 ![`Long Read Proteomics Workflow`](https://user-images.githubusercontent.com/12956799/110397183-5c041b00-803f-11eb-9ba7-02352dab5656.png)
 
 This workflow uses `Established Tools` and `Custom Tools` to bring together `Transcriptomic`, `Proteogenomic` and `Proteomic` information to make sample-specific annotated databases, permitting analysis and visualization of sample specific results.
 
+Before we go through the `Transcriptomic`, `Proteogenomic` and `Proteomic` processes, we divert into providing a little background regarding our input data and Nextflow workflow channels.
+
+### Input Data
+
+The `Input data` portion of the configuration file [test with sqanti configuration](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/conf/test_with_sqanti.config), we have the following parameters defined:
+
+```bash
+// Input data
+   gencode_gtf               = 'https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf'
+   gencode_transcript_fasta  = 'https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa'
+   gencode_translation_fasta = 'https://zenodo.org/record/5234651/files/gencode_protein.chr22.fasta'
+   genome_fasta              = 'https://zenodo.org/record/5234651/files/GRCh38.primary_assembly.genome.chr22.fa'
+   hexamer                   = 'https://zenodo.org/record/5234651/files/Human_Hexamer.tsv'
+   logit_model               = 'https://zenodo.org/record/5234651/files/Human_logitModel.RData.gz'
+   normalized_ribo_kallisto  = 'https://zenodo.org/record/5234651/files/kallist_table_rdeplete_jurkat.tsv'
+   primers_fasta             = 'https://zenodo.org/record/5234651/files/NEB_primers.fasta'
+   sample_ccs                = 'https://zenodo.org/record/5234651/files/jurkat.codethon_toy.ccs.bam'
+   sample_kallisto_tpm       = 'https://zenodo.org/record/5234651/files/jurkat_gene_kallisto.tsv'
+   star_genome_dir           = 'https://zenodo.org/record/5234651/files/star_genome.tar.gz'
+   uniprot_protein_fasta     = 'https://zenodo.org/record/5234651/files/uniprot_protein.chr22.fasta'
+```
+
+The [`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf), [`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa), [`gencode_translation_fasta`](https://zenodo.org/record/5234651/files/gencode_protein.chr22.fasta) and [`genome_fasta`](https://zenodo.org/record/5234651/files/GRCh38.primary_assembly.genome.chr22.fa) have all been reduced to just `chromosome 22` of the human genome.   Users can use the version of Gencode and compatible assembly of their genome of interest.   Further details of the input parameters are found [here](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Input-Parameters).  
+
+These data then are mapped in the course of the execution of the Nextflow workflow to [`channels`](https://www.nextflow.io/docs/latest/channel.html).  Channels are used by Nextflow to enable parallel processing.  
+
+### Nextflow channels
+
+There are two types of Nextflow channels:
+
+1. [`queue channels`](https://www.nextflow.io/docs/latest/channel.html#queue-channel) and 
+2. [`value channels`](https://www.nextflow.io/docs/latest/channel.html#value-channel).  
+
+A [`queue channel`](https://www.nextflow.io/docs/latest/channel.html#queue-channel) cannot be used more than one time as a process input or as a process output.  
+
+[`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf) gets mapped to the [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel [`ch_gencode_gtf`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L73-L74).  
+
+```bash
+ch_gencode_gtf = Channel.value(file(params.gencode_gtf))
+```
+
+[`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa) is mapped to either the channel `ch_gencode_transcript_fasta` or the `ch_gencode_transcript_fasta_uncompressed channel depending upon whether or not it is compressed. 
+
+```bash
+if (params.gencode_transcript_fasta.endsWith('.gz')){
+   ch_gencode_transcript_fasta = Channel.value(file(params.gencode_transcript_fasta))
+} else {
+   ch_gencode_transcript_fasta_uncompressed = Channel.value(file(params.gencode_transcript_fasta))
+}
+```
+
+This permits the handling a compressed (filename ends with `gz`) or not.  Regardless, note that [`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa) gets mapped to a [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel) can be read unlimited times without consuming its content.  
+
+There are several processes that offer file decompression, you may read about them in the `Utility Processes` section.  Now we begin with `Transcriptomic Processes` description, then follow with `Proteogenomic Processes`, `Protein Processes` and finish with `Utility Processes`.
 
 ## Transcriptomic Processes
 
@@ -414,94 +464,336 @@ This file is mapped to the following queue channel
 
 * `ch_sqanti_protein_classification_w_5utr` is mapped from `jurkat_chr22.sqanti_protein_classification_w_5utr_info.tsv`
 
+### Protein Classification
+
+This routine classifies protein based upon splicing and start site.   It is really one of the most important routines and many of the previous routines feed into this process.
+
+[`protein_classification`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1104-L1145) has the following main classifications:
+
+* `pFSM`:  full-protein-match.   This means that the protein fully matches a gencode protein
+
+* `pISM`:  incomplete-protein-match.  This protein is partially matching the gencode protein and is considered an N- or C- terminus truncation artifact.
+
+* `pNIC`:  novel-in-catalog.  This means that this protein is comprised of known N- terminus, known exons, and/or C-terminus in a new combination creating resulting from a not-yet-been-seen-before splicing event.
+
+* `pNNC`:  novel-not-in-catalog.  This is a protein composed of a novel N-terminus, novel exon, and/or novel C-terminus and therefore has not contains not a recombination of known entity made from a novel splicing event, but contains novel ends of the exons in such a way as not been seen before therefore not found in the gencode database before.
+
+These are the results as derived from the transcriptomic portion of the experimental data.  As measured by long read RNA sequencing.   Now we enter the proteomic portion of this proteogenomic pipeline where these events are or are not confirmed.   It is important to note that these events are conformational because they are derived from separate experiments, separate library constructions.
+
+The output of this routine is found in the `sqanti_protein` subdirectory of the `results/jurkat_chr22`:
+
+```bash
+results/jurkat_chr22/sqanti_protein/
+└── jurkat_chr22.sqanti_protein_classification.tsv
+└── jurkat_chr22.sqanti_genes.tsv
+```
+
+These files are then mapped to the following Nextflow queue channels.
+
+* `ch_protein_classification_unfiltered` is mapped from the `jurkat_chr22.sqanti_protein_classification.tsv` file
+
+* `ch_pr_genes` is mapped from the `jurkat_chr22.genes.tsv` file
+
+### Protein Filtering
+
+This step uses the output of sqanti_protein and filters out proteins that are not classified as pFSM, pNIC or pNNC.   Removing then pISMs (either N-terminus or C-terminus truncations).   And removing pNNC with junctions after the stop codon (default 2).
+
+[`filter_protein`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1197-L1225)
+
+The output is published to `results/jurkat_chr22/protein_filter` subdirectory:
+
+```bash
+results/jurkat_chr22/protein_filter/
+├── jurkat_chr22.classification_filtered.tsv
+├── jurkat_chr22.filtered_protein.fasta
+└── jurkat_chr22_with_cds_filtered.gtf
+```
+
+These files are then mapped to the following Nextflow queue channels:
+
+* `ch_filtered_protein_classification` is mapped from `jurkat_chr22.classification_filtered.tsv`
+
+* `ch_filtered_protein_fasta` is mapped from `jurkat_chr22.filtered_protein.fasta` 
+
+* `ch_filtered_cds` is mapped from `jurkat_chr22_with_cds_filtered.gtf`
+
+### Protein Hybrid Database
+
+This process makes a hybrid database that is composed of high-confidence PacBio proteins and Gencode proteins. High-confidence is defined as genes in which the PacBio sampling is adequate (average transcript length 1-4 kb and a total of 3 counts per million (CPM) - derived from Kallisto - per gene.   The CPMs derived from the Kallisto program was done outside of this Nextflow workflow and is run using short read RNA-sequencing.
+
+[`make_hybrid_database`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1237-L1276)
+
+The output from this process is published to `results/jurkat_chr22/hybrid_protein_database`
+
+```bash
+results/jurkat_chr22/hybrid_protein_database/
+├── jurkat_chr22_cds_high_confidence.gtf
+├── jurkat_chr22_high_confidence_genes.tsv
+├── jurkat_chr22_hybrid.fasta
+└── jurkat_chr22_refined_high_confidence.tsv
+```
+
+The following Nextflow queue channels are used in downstream processes:
+
+* `ch_high_confidence_cds` is mapped from the `jurkat_chr22_cds_high_confidence.gtf` file
+
+* `ch_sample_hybrid_fasta` is mapped from the `jurkat_chr22_hybrid.fasta` file
+
+* `ch_refined_into_high_conf` is mapped from the `jurkat_chr22_refined_high_confidence.tsv` file.
+
+These data will be used in visualization of the results.
+
 ## Proteomic Processes
+
+Mass spec results were obtained from instrumentation that measures properly prepared aliquot from the same sample that the long read Proteomics library was constructed.   Often times the mass spec data needs to be converted into a format that can be used by the main proteomics tool used in this workflow, Metamorpheus.  This is done by the following process:
+
+[`mass_spec_raw_convert`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1290-L1309)
+
+In our `toy` example, we used only one mass spec file so the output produced is a single file, if we had more mass spec files, there would be an output file for each of the provided raw files.
+
+```bash
+results/jurkat_chr22/raw_convert/
+└── 120426_Jurkat_highLC_Frac28.mzML
+```
+
+The Nextflow queue channels mapped from this output (which can flex to be for as many files that match the provided pattern as possible) is as follows:
+
+* `ch_mass_spec_converted` is mapped from any output file in the directory as indicated by the `file(*)` pattern.
+
+It is important to note that the same is true regarding the input.
+
+on the input, the pattern sought is for any file within the the directory.   This is honestly a utility function, we could have described it in the utility processes section.   Now we describe the heart of the `Proteomic Processes` section, where we see three different databases used, GENCODE, Uniprot and a PacBio Sample Specific refined Database.   In the paper, and the user, can then compare the results.   
+
+### Metamorpheus GENCODE
+
+This routine runs the program Metamorpheus, which performs a mass spectrum search using a database derived from GENCODE data.
+
+[`metamorpheus_with_gencode_database`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1329-L1363)
+
+The results are published to the `results/jurkat_chr22/metamorpheus/gencode` subdirectory
+
+```bash
+results/jurkat_chr22/metamorpheus/gencode/
+├── search_results
+│   ├── Task\ Settings
+│   │   └── Task1SearchTaskconfig.toml
+│   ├── Task1SearchTask
+│   │   ├── 120426_Jurkat_highLC_Frac28.mzID
+│   │   ├── AllPSMs.psmtsv
+│   │   ├── AllPSMs_FormattedForPercolator.tab
+│   │   ├── AllPeptides.Gencode.psmtsv
+│   │   ├── AllQuantifiedPeaks.tsv
+│   │   ├── AllQuantifiedPeptides.tsv
+│   │   ├── AllQuantifiedProteinGroups.Gencode.tsv
+│   │   ├── model.zip
+│   │   ├── prose.txt
+│   │   └── results.txt
+│   └── allResults.txt
+└── toml
+    ├── CalibrationTask.toml
+    ├── GlycoSearchTask.toml
+    ├── GptmdTask.toml
+    ├── SearchTask.toml
+    └── XLSearchTask.toml
+```
+
+The Nextflow queue channels mapped from the following files are used in subsequent processes:
+
+* `ch_gencode_peptides` is mapped from the file `search_results/Task1SearchTask/AllPeptides.Gencode.psmtsv`
+
+* `ch_gencode_protein_group` is mapped from the file `search_results/Task1SearchTask/AllQuantifiedProteinGroups.Gencode.tsv`
+
+### Metamorpheus UniProt
+
+The Metamorpheus Uniprot process runs Metamorpheus mass spectrum search using a database derived from UniProt data.
+
+[`metamorpheus_with_uniprot_database`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1365-L1397) 
+
+This routine publishes its results to `results/jurkat_chr22/metamorpheus/uniprot` subdirectory
+
+```bash
+results/jurkat_chr22/metamorpheus/uniprot/
+├── search_results
+│   ├── Task\ Settings
+│   │   └── Task1SearchTaskconfig.toml
+│   ├── Task1SearchTask
+│   │   └── AllPeptides.UniProt.psmtsv
+│   └── allResults.txt
+└── toml
+    ├── CalibrationTask.toml
+    ├── GlycoSearchTask.toml
+    ├── GptmdTask.toml
+    ├── SearchTask.toml
+    └── XLSearchTask.toml
+```
+
+The Nextflow queue channels mapped from the following files are used in subsequent processes:
+
+* `ch_uniprot_peptides` is mapped from the file `search_results/Task1SearchTask/AllPeptides.UniProt.psmtsv`
+
+* `ch_uniprot_protein_group` is mapped from the file `search_results/Task1SearchTask/AllQuantifiedProteinGroups.UniProt.tsv`
+
+### Metamorpheus with PacBio Sample Specific refined Database
+
+This routine runs MetaMorpheus mass spectrum search with a PacBio refined database
+
+[`metamorpheus_with_sample_specific_database_refined`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1400-L1433)
+
+This routine publishes its results to the `results/jurkat_chr22/metamorpheus/pacbio/refined` subdirectory
+
+```bash
+results/jurkat_chr22/metamorpheus/pacbio/refined/
+├── search_results
+│   ├── Task\ Settings
+│   │   └── Task1SearchTaskconfig.toml
+│   ├── Task1SearchTask
+│   │   ├── 120426_Jurkat_highLC_Frac28.mzID
+│   │   ├── AllPSMs.psmtsv
+│   │   ├── AllPSMs_FormattedForPercolator.tab
+│   │   ├── AllPeptides.jurkat_chr22.refined.psmtsv
+│   │   ├── AllQuantifiedPeaks.tsv
+│   │   ├── AllQuantifiedPeptides.tsv
+│   │   ├── AllQuantifiedProteinGroups.jurkat_chr22.refined.tsv
+│   │   ├── model.zip
+│   │   ├── prose.txt
+│   │   └── results.txt
+│   └── allResults.txt
+└── toml
+    ├── CalibrationTask.toml
+    ├── GlycoSearchTask.toml
+    ├── GptmdTask.toml
+    ├── SearchTask.toml
+    └── XLSearchTask.toml
+```
+
+Two Nextflow queue channels are defined and mapped from the following two files:
+
+* `ch_pacbio_peptides_refined` is mapped from `search_results/Task1SearchTask/AllPeptides.jurkat_chr22.refined.psmtsv`
+
+* `ch_pacbio_protein_groups_refined` is mapped from `"search_results/Task1SearchTask/AllQuantifiedProteinGroups.jurkat_chr22.refined.tsv`
+
+### MetaMorpheus with PacBio Filtered Sample Specific Database
+
+This runs the MetaMorpheus mass spectrum search using the PacBio filtered database.
+
+[`metamorpheus_with_sample_specific_database_filtered`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1440-L1473) publishes its results to results/jurkat_chr22/metamorpheus/pacbio/filtered
+
+```bash
+results/jurkat_chr22/metamorpheus/pacbio/filtered/
+├── search_results
+│   ├── Task\ Settings
+│   │   └── Task1SearchTaskconfig.toml
+│   ├── Task1SearchTask
+│   │   └── AllPeptides.jurkat_chr22.filtered.psmtsv
+│   └── allResults.txt
+└── toml
+    ├── CalibrationTask.toml
+    ├── GlycoSearchTask.toml
+    ├── GptmdTask.toml
+    ├── SearchTask.toml
+    └── XLSearchTask.toml
+```
+
+The following Nextflow queue channels are mapped from the published output files as follows:
+
+* `ch_pacbio_peptides_filtered` is mapped from the file `search_results/Task1SearchTask/AllPeptides.jurkat_chr22.filtered.psmtsv`
+
+* `ch_pacbio_protein_groups_filtered` is mapped from the file `search_results/Task1SearchTask/AllQuantifiedProteinGroups.jurkat_chr22.filtered.tsv`
+
+### Metamorpheus with a Pacbio hybrid database
+
+This run of MetaMorpheus mass spectrum search is against the hybrid database constructed for the PacBio transcripts.
+
+[`metamorpheus_with_sample_specific_database_hybrid`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1480-L1516).
+
+The results from this run are published in the `results/jurkat_chr22/metamorpheus/pacbio/hybrid` subdirectory
+
+```bash
+results/jurkat_chr22/metamorpheus/pacbio/hybrid/
+├── search_results
+│   ├── Task\ Settings
+│   │   └── Task1SearchTaskconfig.toml
+│   ├── Task1SearchTask
+│   │   ├── 120426_Jurkat_highLC_Frac28.mzID
+│   │   ├── AllPSMs.psmtsv
+│   │   ├── AllPSMs_FormattedForPercolator.tab
+│   │   ├── AllPeptides.jurkat_chr22.hybrid.psmtsv
+│   │   ├── AllQuantifiedPeaks.tsv
+│   │   ├── AllQuantifiedPeptides.tsv
+│   │   ├── AllQuantifiedProteinGroups.jurkat_chr22.hybrid.tsv
+│   │   ├── model.zip
+│   │   ├── prose.txt
+│   │   └── results.txt
+│   └── allResults.txt
+└── toml
+    ├── CalibrationTask.toml
+    ├── GlycoSearchTask.toml
+    ├── GptmdTask.toml
+    ├── SearchTask.toml
+    └── XLSearchTask.toml
+```
+
+The following Nextflow queue channels are derived from the indicated published files as stated here:
+
+* `ch_pacbio_peptides_hybrid` is mapped from `search_results/Task1SearchTask/AllPeptides.jurkat_chr22.hybrid.psmtsv`
+
+* `ch_pacbio_protein_groups_hybrid` is mapped from `search_results/Task1SearchTask/AllQuantifiedProteinGroups.jurkat_chr22.hybrid.tsv`
+
+### MetaMorpheus using Rescue and Resolve Algorithm
+
+This runs the MetaMorpheus mass spectrum search using the hybrid database and the version of MetaMorpheus that contains the "Rescue and Resolve" algorithm.  The "Rescue and Resolve" algorithm allows for the "Rescue" of protein isoforms that are normally discarded during protein parsimony, given that the protein isoform has strong evidence from transcriptional expression.
+
+[`metamorpheus with sample_specific_database_rescue_resolve`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1524-L1560).
+
+The output is published in the `results/jurkat_chr22/metamorpheus/pacbio/rescue_resolve` subdirectory.
+
+```bash
+results/jurkat_chr22/metamorpheus/pacbio/rescue_resolve/
+├── search_results
+│   ├── Task\ Settings
+│   │   └── Task1SearchTaskconfig.toml
+│   ├── Task1SearchTask
+│   │   ├── 120426_Jurkat_highLC_Frac28.mzID
+│   │   ├── AllPSMs.psmtsv
+│   │   ├── AllPSMs_FormattedForPercolator.tab
+│   │   ├── AllPeptides.jurkat_chr22.rescue_resolve.psmtsv
+│   │   ├── AllQuantifiedPeaks.tsv
+│   │   ├── AllQuantifiedPeptides.tsv
+│   │   ├── AllQuantifiedProteinGroups.jurkat_chr22.rescue_resolve.tsv
+│   │   ├── model.zip
+│   │   ├── prose.txt
+│   │   └── results.txt
+│   └── allResults.txt
+└── toml
+    ├── CalibrationTask.toml
+    ├── GlycoSearchTask.toml
+    ├── GptmdTask.toml
+    ├── SearchTask.toml
+    └── XLSearchTask.toml
+```
+
+There are no Nextflow Queue channels defined by the output files.  We have ended the journey and have only visualization and peptide analysis remaining.
+
 
 ## Utility Processes
 
+### Decompression Processes
 
-##### Detailed View of Processing steps
+[`gunzip_gencode_transcript_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L256-L275):  producing `ch_gencode_transcript_fasta_uncompressed`.
 
-There are `37` separate processes that are executed in this configuration file.  Some specific to the running of this test vignette, such as the untarring of the compressed star_genome directory.  During the course of execution, Nextflow generates a diagram of the connectivity between channels and their processes as shown here.
+[`gunzip_logit_model`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L190-L209): produces `ch_logit_model_uncompressed`
 
-![`test_with_sqanti_pipeline_dag.svg`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/test_with_sqanti_pipeline_dag.svg)
+[`untar_mass_spec`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L211-L233): produces two optional sets of file types [`*.raw`] and [`*.mzML| *.mzml`] mapped to channels `ch_mass_spec_raw and `ch_mass_spec_mzml` respectively.
 
-It appears to be quite complex, in the following steps, we will walk the user through the processes, inputs, and outputs.
+[`gunzip_translation_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L235-L254): produces uncompressed files mapped to the `ch_gencode_translation_fasta_uncompressed` channel.
 
+[`gunzip_genome_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L277-L296): produces the uncompressed files mapped to the `ch_genome_fasta_uncompressed` channel.
 
-Though there are `37` processes defined in the `Nextflow` `main.nf` there are only `25` that produce output to this results directory.
+[`gunzip_uniprot_protein_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L298-L317): produces the uncompressed files mapped to the `ch_uniprot_protein_fasta_uncompressed` channel.
 
-#### Input Data
+### Generate Reference Tables
 
-The `Input data` portion of the configuration file [test with sqanti configuration](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/conf/test_with_sqanti.config), we have the following:
-
-```bash
-// Input data
-   gencode_gtf               = 'https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf'
-   gencode_transcript_fasta  = 'https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa'
-   gencode_translation_fasta = 'https://zenodo.org/record/5234651/files/gencode_protein.chr22.fasta'
-   genome_fasta              = 'https://zenodo.org/record/5234651/files/GRCh38.primary_assembly.genome.chr22.fa'
-   hexamer                   = 'https://zenodo.org/record/5234651/files/Human_Hexamer.tsv'
-   logit_model               = 'https://zenodo.org/record/5234651/files/Human_logitModel.RData.gz'
-   normalized_ribo_kallisto  = 'https://zenodo.org/record/5234651/files/kallist_table_rdeplete_jurkat.tsv'
-   primers_fasta             = 'https://zenodo.org/record/5234651/files/NEB_primers.fasta'
-   sample_ccs                = 'https://zenodo.org/record/5234651/files/jurkat.codethon_toy.ccs.bam'
-   sample_kallisto_tpm       = 'https://zenodo.org/record/5234651/files/jurkat_gene_kallisto.tsv'
-   star_genome_dir           = 'https://zenodo.org/record/5234651/files/star_genome.tar.gz'
-   uniprot_protein_fasta     = 'https://zenodo.org/record/5234651/files/uniprot_protein.chr22.fasta'
-```
-
-The [`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf), [`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa), [`gencode_translation_fasta`](https://zenodo.org/record/5234651/files/gencode_protein.chr22.fasta) and [`genome_fasta`](https://zenodo.org/record/5234651/files/GRCh38.primary_assembly.genome.chr22.fa) have all been reduced to just `chromosome 22` of the human genome.   Users can use the version of Gencode and compatible assembly of their genome of interest.   Further details of the input parameters are found [here](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Input-Parameters).  
-
-These data then are mapped in the course of the execution of the Nextflow workflow to [`channels`](https://www.nextflow.io/docs/latest/channel.html).  Channels are used by Nextflow to enable parallel processing.  
-
-There are two types of Nextflow channels:
-
-1. [`queue channels`](https://www.nextflow.io/docs/latest/channel.html#queue-channel) and 
-2. [`value channels`](https://www.nextflow.io/docs/latest/channel.html#value-channel).  
-
-A [`queue channel`](https://www.nextflow.io/docs/latest/channel.html#queue-channel) cannot be used more than one time as a process input or as a process output.  
-
-[`gencode_gtf`](https://zenodo.org/record/5234651/files/gencode.v35.annotation.chr22.gtf) gets mapped to the [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel [`ch_gencode_gtf`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L73-L74).  
-
-```bash
-ch_gencode_gtf = Channel.value(file(params.gencode_gtf))
-```
-
-[`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa) is mapped to either the channel `ch_gencode_transcript_fasta` or the `ch_gencode_transcript_fasta_uncompressed channel depending upon whether or not it is compressed. 
-
-```bash
-if (params.gencode_transcript_fasta.endsWith('.gz')){
-   ch_gencode_transcript_fasta = Channel.value(file(params.gencode_transcript_fasta))
-} else {
-   ch_gencode_transcript_fasta_uncompressed = Channel.value(file(params.gencode_transcript_fasta))
-}
-```
-
-This permits the handling a compressed (filename ends with `gz`) or not.  Regardless, note that [`gencode_transcript_fasta`](https://zenodo.org/record/5234651/files/gencode.v35.pc_transcripts.chr22.fa) gets mapped to a [`value channel`](https://www.nextflow.io/docs/latest/channel.html#value-channel) can be read unlimited times without consuming its content.  
-
-There are several processes that offer file decompression, we discuss them first and then we will discuss the main processing steps.
-
-##### Decompression Processes
-
-1. [`gunzip_gencode_transcript_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L256-L275):  producing `ch_gencode_transcript_fasta_uncompressed`.
-
-Other decompression processes are:
-
-2. [`gunzip_logit_model`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L190-L209): produces `ch_logit_model_uncompressed`
-
-3. [`untar_mass_spec`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L211-L233): produces two optional sets of file types [`*.raw`] and [`*.mzML| *.mzml`] mapped to channels `ch_mass_spec_raw and `ch_mass_spec_mzml` respectively.
-
-4. [`gunzip_translation_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L235-L254): produces uncompressed files mapped to the `ch_gencode_translation_fasta_uncompressed` channel.
-
-5. [`gunzip_genome_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L277-L296): produces the uncompressed files mapped to the `ch_genome_fasta_uncompressed` channel.
-
-6. [`gunzip_uniprot_protein_fasta`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L298-L317): produces the uncompressed files mapped to the `ch_uniprot_protein_fasta_uncompressed` channel.
-
-#### Preparation Processes
-
-##### Generate Reference Tables
-
-7. [`generate_reference_tables`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L323-L354): The ch_gencode_transcript_fasta_uncompressed and ch_gencode_gtf channels are used together only in this process.  This setup process generates needed tabular data sets to be used in downstream processing including ensg_gene.tsv, enst_isoname.tsv, gene_ensp.tsv, gene_isoname.tsv, isoname_lens.tsv, gene_lens.tsv and protein_coding_genes.txt from gencode_gtf and gencode_transcript_fasta.
+[`generate_reference_tables`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L323-L354): The ch_gencode_transcript_fasta_uncompressed and ch_gencode_gtf channels are used together only in this process.  This setup process generates needed tabular data sets to be used in downstream processing including ensg_gene.tsv, enst_isoname.tsv, gene_ensp.tsv, gene_isoname.tsv, isoname_lens.tsv, gene_lens.tsv and protein_coding_genes.txt from gencode_gtf and gencode_transcript_fasta.
 
 This process creates several [`queue channels`](https://www.nextflow.io/docs/latest/channel.html#queue-channel). These are split as follows:
 
@@ -513,25 +805,30 @@ This process creates several [`queue channels`](https://www.nextflow.io/docs/lat
 
 * [`ch_gene_isoname`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L372-L375) is split into [`ch_gene_isoname_pep_viz`] to be consumed by process [`...`] and [`ch_gene_isoname_pep_analysis`] to be consumed by process [`...`].
 
-##### Make_Gencode_Database
+### Make_Gencode_Database
 
 Using the output of the prepare_reference_tables channel, `ch_protein_coding_genes_gencode_fasta` and the `gencode_translation_fasta_uncompressed` are input to the
 
-8. [`make_gencode_database`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L379-L407):  The process clusters same-protein GENCODE entries and produces a non-redundant gencode_protein.fasta file and gencode_isoname_clusters containing transcript accessions that were clustered.   These are represented in one file that goes 
+[`make_gencode_database`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L379-L407):  The process clusters same-protein GENCODE entries and produces a non-redundant gencode_protein.fasta file and gencode_isoname_clusters containing transcript accessions that were clustered.   These are represented in one file that goes 
 
-##### Process_generate_star_genome
+### Process_generate_star_genome
 
-9. [`process_generate_star_genome`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L517-L557): STAR Alignment run only if sqanti has not been previously been run and if fastq (short read RNAseq) files have been provided.  STAR alignment is run if fastq reads are provided which results in sample junction alignments that are fed to SQANTI3 for classification filtering 
+[`process_generate_star_genome`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L517-L557): STAR Alignment run only if sqanti has not been previously been run and if fastq (short read RNAseq) files have been provided.  STAR alignment is run if fastq reads are provided which results in sample junction alignments that are fed to SQANTI3 for classification filtering 
 
-12. [`rename_cds_to_exon`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1010-L1039): A pre-processing step for sqanti3
+### Visualization Processes
 
-13. [`five_prime_utr`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1069-L1102):  Intermediate step for protein classification, determines the 5'UTR status of the protein to determine protein category in latter step
+[`gencode_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1598-L1624): Generates the tracks that can be used in the UCSC genome browser for the gencode database.
 
-14. [`filter_protein`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1197-L1225): which filters out proteins from the sqanit3 protein classification that are not pFSM, pNIC, pNNC and are pISMs (either N or C-terminus truncations) and pNNC with junctions after the stop codon.
-
-15. [`gencode_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1598-L1624): Generates the tracks that can be used in the UCSC genome browser for the gencode database.
-
-16. [`peptide_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1736-L1836):  Makes peptide tracks use in the UCSC Genome Browser for refined, filtered and hybrid databases
-
+[`peptide_track_visualization`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/23e345dafb0ef90e479cac94a29e3d702472e370/main.nf#L1736-L1836):  Makes peptide tracks use in the UCSC Genome Browser for refined, filtered and hybrid databases
 
 To visualize results, please see the [`visualization capabilities of the final annotated results`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Vignette---How-to-Visualize-Results-from-Jurkat-Analysis).
+
+## Detailed View of Processing steps
+
+There are `37` separate processes that are executed in this configuration file.  Some specific to the running of this test vignette, such as the untarring of the compressed star_genome directory.  During the course of execution, Nextflow generates a diagram of the connectivity between channels and their processes as shown here.
+
+![`test_with_sqanti_pipeline_dag.svg`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/docs/images/test_with_sqanti_pipeline_dag.svg)
+
+Though there are `37` processes defined in the `Nextflow` `main.nf` there are only `25` that produce output to this results directory.
+
+This concludes the overview of running the `Long Read Proteogenomics Workflow with Test Data` vignette.  If you have any questions, comments, etc.  Please write us, make an issue and we will endeavour to answer as soon as possible.
