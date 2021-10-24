@@ -356,6 +356,26 @@ outdir/name/sqanti3-filtered
 > 
 > [CPAT](https://cpat.readthedocs.io/en/latest/)
 
+### Container
+
+* *gsheynkmanlab/cpat:addr*
+
+### Inputs
+
+Download from the Zenodo repository the required hexamer and Logit model required for the species.  Unzip the compressed logit model.
+
+```bash
+wget https://zenodo.org/record/5076056/files/Human_Hexamer.tsv
+wget https://zenodo.org/record/5076056/files/Human_logitModel.RData.gz
+gunzip Human_logitModel.RData.gz
+```
+
+Also required is the output for the sample from the *filter_sqanti.py* step.
+
+* *Human_Hexamer.tsv*
+* *Human_LogitModel.RData*
+* *param_name*_corrected.5degfilter.fasta*
+
 ### Output directory
 outdir/name/cpat
 
