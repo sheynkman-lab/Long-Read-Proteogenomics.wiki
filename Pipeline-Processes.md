@@ -6,7 +6,7 @@
 [`prepare_reference_tables.py`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Pipeline-Processes#script)
 
 ### container
-* *gsheynkmanlab/generate-reference-tables
+* *gsheynkmanlab/generate-reference-tables*
 
 ### tags
 * *gencode_gtf*
