@@ -5,6 +5,9 @@
 > Generates reference tables for downstream pipeline processes using the script 
 [`prepare_reference_tables.py`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Pipeline-Processes#script)
 
+### container
+* *gsheynkmanlab/generate-reference-tables
+
 ### tags
 * *gencode_gtf*
 * *gencode_transcript_fasta*
