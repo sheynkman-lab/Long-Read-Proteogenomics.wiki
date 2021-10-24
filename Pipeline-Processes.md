@@ -292,6 +292,25 @@ Filter SQANTI
      >   - novel_in_catalog
      >   - incomplete-splice_match
      >   - full-splice_match 
+### Container
+
+* *gsheynkmanlab/proteogenomics-base*
+
+### Inputs
+
+Uses inputs from both sqanti3 and generate_reference_tables
+
+Inputs from sqanti3 are these three files:
+
+* *name_from_sqanti3_*_classification.txt
+* *name_from_sqanti3_*_corrected.fasta
+* *name_from_sqanti3_*_corrected.gtf
+
+Inputs from generate_reference_tables process (prepare_reference_tables.py)
+
+* *protein_coding_genes.txt*
+* *ensg_gene.tsv*
+
 ### Output directory
 outdir/name/sqanti3-filtered
 ***
