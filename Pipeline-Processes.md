@@ -1,9 +1,9 @@
 <details>
 <summary>generate_reference_tables</summary>
 
-## Generate Reference Tables
+## [Generate Reference Tables](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/modules/generate_reference_tables)
 > Generates reference tables for downstream pipeline processes using the script 
-[`prepare_reference_tables.py`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/wiki/Pipeline-Processes#script)
+[`prepare_reference_tables.py`](https://github.com/sheynkman-lab/Long-Read-Proteogenomics/blob/main/modules/generate_reference_tables/src/prepare_reference_tables.py)
 
 ### container
 * *gsheynkmanlab/generate-reference-tables*
