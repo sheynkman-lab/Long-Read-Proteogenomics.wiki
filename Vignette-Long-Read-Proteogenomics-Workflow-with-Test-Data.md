@@ -57,6 +57,7 @@ Now with the environment ready, we can clone.
 ```bash
 git clone https://
 .com/sheynkman-lab/Long-Read-Proteogenomics
+
 cd Long-Read-Proteogenomics
 ```
 
